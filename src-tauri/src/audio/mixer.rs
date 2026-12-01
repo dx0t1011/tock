@@ -173,7 +173,12 @@ mod tests {
                 if out[0] != 0. {
                     tx.send(Instant::now()).unwrap();
                 }
-                thread::sleep(Duration::from_micros(2667));
+                // General-purpose sleep can coalesce to ~16 ms on hosted VMs.
+                // The device clock advances every 128 / 48000 seconds.
+                let next_block = Instant::now() + Duration::from_micros(2667);
+                while Instant::now() < next_block {
+                    std::hint::spin_loop();
+                }
             }
         });
         let mut times = Vec::new();
