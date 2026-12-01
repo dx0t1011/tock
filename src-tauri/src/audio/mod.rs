@@ -176,9 +176,13 @@ impl Output {
 }
 
 #[tauri::command]
-pub fn preview(audio: tauri::State<Audio>, silence: tauri::State<crate::silent::Silence>) {
+pub fn preview(
+    audio: tauri::State<Audio>,
+    levels: tauri::State<crate::controls::Controls>,
+    silence: tauri::State<crate::silent::Silence>,
+) {
     audio.mute(silence.active());
-    audio.play(0, 0.35);
+    audio.play(0, levels.0.read().unwrap().volume);
 }
 
 #[tauri::command]

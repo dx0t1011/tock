@@ -23,7 +23,15 @@
         "shadow": true,
         "visible": false,
         "create": false,
-        "skipTaskbar": true
+        "skipTaskbar": true,
+        "windowEffects": {
+          "effects": [
+            "popover",
+            "acrylic"
+          ],
+          "state": "active",
+          "radius": 24
+        }
       }
     ],
     "security": {

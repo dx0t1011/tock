@@ -55,7 +55,11 @@ pub struct Input {
 }
 
 impl Input {
-    pub fn new(audio: Audio, silence: crate::silent::Silence) -> Self {
+    pub fn new(
+        audio: Audio,
+        silence: crate::silent::Silence,
+        controls: crate::controls::Controls,
+    ) -> Self {
         let queue = Arc::new(ArrayQueue::<Stroke>::new(256));
         let incoming = queue.clone();
         let stop = Arc::new(AtomicBool::new(false));
@@ -70,11 +74,9 @@ impl Input {
                         continue;
                     }
                     last_hit = Some(std::time::Instant::now());
-                    let gain = match stroke.key {
-                        Key::Modifier => 0.22,
-                        _ => 0.35,
-                    };
-                    audio.play(0, if stroke.down { gain } else { gain * 0.6 });
+                    if let Some(gain) = controls.0.read().unwrap().gain(stroke) {
+                        audio.play(0, gain);
+                    }
                 }
                 if last_hit.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(10)) {
                     thread::park_timeout(std::time::Duration::from_millis(100));

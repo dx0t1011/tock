@@ -1,6 +1,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod audio;
+mod controls;
 mod input;
 mod silent;
 
@@ -46,6 +47,25 @@ fn toggle_panel(app: &tauri::AppHandle, tray: tauri::Rect) -> tauri::Result<()> 
     window.set_focus()
 }
 
+#[tauri::command]
+fn close_panel(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.close().map_err(|e| e.to_string())
+}
+#[tauri::command]
+fn open_project() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    let mut cmd = std::process::Command::new("open");
+    #[cfg(windows)]
+    let mut cmd = {
+        let mut c = std::process::Command::new("rundll32.exe");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    };
+    cmd.arg("https://github.com/dx0t1011/tock")
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -54,12 +74,22 @@ fn main() {
             audio::set_output,
             input::input_status,
             silent::get_silence,
-            silent::set_silence
+            silent::set_silence,
+            controls::get_levels,
+            controls::set_levels,
+            close_panel,
+            open_project
         ])
         .setup(|app| {
             let audio = audio::Audio::start();
             let silence = silent::Silence::default();
-            app.manage(input::Input::new(audio.clone(), silence.clone()));
+            let controls = controls::Controls::default();
+            app.manage(input::Input::new(
+                audio.clone(),
+                silence.clone(),
+                controls.clone(),
+            ));
+            app.manage(controls);
             app.manage(silence);
             app.manage(audio);
             #[cfg(target_os = "macos")]
