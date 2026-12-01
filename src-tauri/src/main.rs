@@ -1,5 +1,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod audio;
+
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -44,7 +46,13 @@ fn toggle_panel(app: &tauri::AppHandle, tray: tauri::Rect) -> tauri::Result<()> 
 
 fn main() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            audio::preview,
+            audio::output_devices,
+            audio::set_output
+        ])
         .setup(|app| {
+            app.manage(audio::Audio::start());
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let quit = MenuItem::with_id(app, "quit", "Quit Tock", true, None::<&str>)?;

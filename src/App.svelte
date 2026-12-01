@@ -1,5 +1,5 @@
 <script lang="ts">
-  const name = "Tock";
+  import { invoke } from '@tauri-apps/api/core';
 </script>
-<h1>{name}</h1>
-<p>Mechanical keyboard sounds</p>
+<h1>Tock</h1>
+<button onclick={() => invoke('preview')}>Preview sound</button>

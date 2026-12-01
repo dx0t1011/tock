@@ -8,6 +8,9 @@ license = "MIT"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+cpal = "0.16"
+crossbeam-queue = "0.3"
+hound = "3.5"
 tauri = { version = "2", features = ["tray-icon", "macos-private-api", "image-png"] }
 
 [dev-dependencies]
