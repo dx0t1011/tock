@@ -49,11 +49,11 @@ fn main() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let quit = MenuItem::with_id(app, "quit", "Quit Tock", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&quit])?;
+            let panel_lock = std::sync::Arc::new(std::sync::Mutex::new(()));
             TrayIconBuilder::new()
-                .icon(tauri::image::Image::from_bytes(include_bytes!(
+                .icon_templated(tauri::image::Image::from_bytes(include_bytes!(
                     "../icons/tray.png"
                 ))?)
-                .icon_as_template(true)
                 .tooltip("Tock")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
@@ -62,7 +62,7 @@ fn main() {
                         app.exit(0)
                     }
                 })
-                .on_tray_icon_event(|tray, event| {
+                .on_tray_icon_event(move |tray, event| {
                     if let TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
@@ -70,9 +70,15 @@ fn main() {
                         ..
                     } = event
                     {
-                        if let Err(error) = toggle_panel(tray.app_handle(), rect) {
-                            eprintln!("Opening panel: {error}");
-                        }
+                        let app = tray.app_handle().clone();
+                        let lock = panel_lock.clone();
+                        // WebView2 creation must leave the native event handler first.
+                        tauri::async_runtime::spawn_blocking(move || {
+                            let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+                            if let Err(error) = toggle_panel(&app, rect) {
+                                eprintln!("Opening panel: {error}");
+                            }
+                        });
                     }
                 })
                 .build(app)?;
