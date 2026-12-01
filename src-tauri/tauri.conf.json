@@ -47,6 +47,11 @@
     ],
     "macOS": {
       "minimumSystemVersion": "13.0"
+    },
+    "resources": {
+      "../CREDITS.md": "CREDITS.md",
+      "../LICENSE": "LICENSE",
+      "../packs/LICENSE-kbsim.txt": "packs/LICENSE-kbsim.txt"
     }
   }
 }

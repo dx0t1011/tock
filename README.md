@@ -1,25 +1,41 @@
 # Tock
 
-Mechanical keyboard sounds for macOS and Windows, in a liquid-glass popover. Free, open source, no Apple Developer account, no telemetry.
+Mechanical keyboard sounds for macOS 13+ and Windows 10/11 x64. Tock lives in the menu bar or notification area. A left click opens the panel. A right click opens the quit menu.
 
-**Status: v0.1 in development.** See [SPEC.md](SPEC.md) and [TASKS.md](TASKS.md).
-
-## Why
-
-You type on a laptop keyboard but miss the sound of a real one. Tock plays a click for every keystroke, works from the menu bar, and gets out of the way.
-
-## Features (target)
-
-- Menu bar / system tray app with a glass popover.
-- 8+ bundled sound packs (openly licensed) plus import of your own and Mechvibes packs.
-- Automatic silence in password fields, calls and screen sharing.
-- Low latency (<10 ms), low memory (target ≤45 MB idle), zero CPU when idle.
-- Windows 10/11 and macOS 13+. Linux not planned for v0.1.
+![Tock Sounds panel](docs/sounds.png)
 
 ## Install
 
-Releases will appear on GitHub Releases. macOS builds are ad-hoc signed: first launch needs right-click → Open, or `xattr -d com.apple.quarantine /Applications/Tock.app`.
+Download the archive for your architecture or the Windows installer from [GitHub Releases](https://github.com/dx0t1011/tock/releases). Development builds are available as workflow artifacts under [Actions](https://github.com/dx0t1011/tock/actions).
 
-## Licenses
+- **macOS** — Unzip and move Tock.app to Applications. Builds use an ad-hoc signature. On first launch, Control-click the app and choose **Open**. On macOS versions that require it, use **System Settings → Privacy & Security → Open Anyway** after attempting to open it. For a verified download, the command `xattr -d com.apple.quarantine /Applications/Tock.app` removes its quarantine attribute. Enable **Privacy & Security → Input Monitoring** for Tock and reopen it. Preview works when access is denied.
+- **Windows** — Run the x64 MSI, or extract the portable ZIP and open Tock.exe. An unsigned build may show SmartScreen. For an artifact you have verified, choose **More info → Run anyway**. The app uses the system WebView2 runtime. If the portable build cannot find it, install Microsoft's [Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-The app is MIT. Bundled sound packs keep their own licenses — see `CREDITS.md` once packs land.
+## Sounds and silence
+
+Use **Sounds** to audition packs, set volume, select an output or import a folder or ZIP. Native manifests and Mechvibes audio sprites or individual files are supported. **Keys** controls sound categories, release sounds and modifier volume. Physical events are reduced to sound categories. Typed text is never requested or stored.
+
+**Silence** mutes protected input and foreground apps in the list. macOS also checks mirrored displays and, on 14.2+, active audio input. Windows checks password controls exposed by UI Automation, remote sessions and presentation mode. For an unreported browser tab share, add the browser to the list. **About** lists pack authors and restores default settings.
+
+The nine built-in packs are credited in [CREDITS.md](CREDITS.md). Spring resonance is synthesized. The original bucklespring recordings are not bundled.
+
+## Uninstall
+
+Quit Tock from its tray menu. On macOS, move Tock.app to Trash. On Windows, uninstall the MSI in Settings → Apps or delete the portable folder. To also remove preferences and imported packs, delete `~/Library/Application Support/Tock/` or `%APPDATA%\Tock\` respectively.
+
+## Development
+
+Install stable Rust, Node 22 and the native Tauri prerequisites for your platform. On macOS, install the Xcode command line tools. On Windows, install the MSVC C++ build tools and Windows SDK.
+
+```sh
+npm ci
+npm run tauri dev
+npm run check
+npm run build
+cargo check --locked
+cargo test --locked
+```
+
+With the Rust Tauri CLI installed, `cargo tauri dev` is also supported. The CI builds arm64 and x64 macOS ZIPs plus Windows x64 MSI and portable ZIP. A matching version tag publishes all four artifacts after the matrix passes.
+
+[Specification](SPEC.md) · [Task reports](docs/progress.md) · [Manual QA](docs/manual-qa.md) · [License](LICENSE)
