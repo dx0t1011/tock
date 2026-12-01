@@ -47,14 +47,7 @@ pub struct Controls(pub Arc<RwLock<Levels>>);
 pub fn get_levels(state: tauri::State<Controls>) -> Levels {
     state.0.read().unwrap().clone()
 }
-#[tauri::command]
-pub fn set_levels(state: tauri::State<Controls>, levels: Levels) -> Result<(), String> {
-    if !levels.valid() {
-        return Err("Volume must be between 0 and 1".into());
-    }
-    *state.0.write().unwrap() = levels;
-    Ok(())
-}
+
 #[cfg(test)]
 mod tests {
     use super::*;

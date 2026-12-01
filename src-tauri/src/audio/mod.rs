@@ -135,7 +135,7 @@ impl Audio {
         }));
     }
 
-    fn device(&self, name: Option<String>) -> Result<(), String> {
+    pub fn device(&self, name: Option<String>) -> Result<(), String> {
         let (tx, rx) = mpsc::channel();
         self.0
             .send(Request::SetDevice(name, tx))
@@ -224,14 +224,6 @@ pub fn output_devices() -> Result<Vec<String>, String> {
         .map_err(|e| e.to_string())?
         .filter_map(|d| d.name().ok())
         .collect())
-}
-
-#[tauri::command]
-pub async fn set_output(
-    audio: tauri::State<'_, Audio>,
-    name: Option<String>,
-) -> Result<(), String> {
-    audio.device(name)
 }
 
 #[cfg(test)]

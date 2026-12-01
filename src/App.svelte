@@ -41,7 +41,7 @@
   }
   async function chooseDevice(event:Event) {
     const device = (event.currentTarget as HTMLSelectElement).value || null;
-    await action(async()=>{ await invoke('set_output',{name:device}); levels.device=device; await saveLevels(); });
+    await action(async()=>{ await invoke('set_output',{name:device}); levels.device=device; });
   }
 </script>
 
@@ -80,6 +80,7 @@
       </fieldset>
     {:else}
       <fieldset><legend>Tock 0.1.0</legend><p>Mechanical keyboard sounds for macOS and Windows.</p><button class="secondary" onclick={()=>action(()=>invoke('open_project'))}>View on GitHub ↗</button></fieldset>
+      <button class="secondary" onclick={()=>action(async()=>{await invoke('reset_settings');levels=await invoke('get_levels');rules=await invoke('get_silence');[pack,packs]=await invoke('get_packs');draft=rules.apps.join('\n');})}>Restore default settings</button>
       <fieldset><legend>Sound credits</legend>{#each packs as item}<div class="credit"><b>{item.name}</b><small>{item.author} · {item.license}</small></div>{/each}</fieldset>
     {/if}
   </section>

@@ -1,6 +1,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod audio;
+mod config;
 mod controls;
 mod input;
 mod packs;
@@ -69,27 +70,49 @@ fn open_project() -> Result<(), String> {
 }
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|_, _, _| {}))
         .invoke_handler(tauri::generate_handler![
             audio::preview,
             audio::output_devices,
-            audio::set_output,
+            config::set_output,
             input::input_status,
             silent::get_silence,
-            silent::set_silence,
+            config::set_silence,
             controls::get_levels,
-            controls::set_levels,
+            config::set_levels,
+            config::reset_settings,
             close_panel,
             open_project,
             packs::get_packs,
-            packs::set_pack,
+            config::set_pack,
             packs::import_pack
         ])
         .setup(|app| {
-            let catalog = packs::Catalog::new(app.path().app_data_dir()?.join("packs"));
-            let audio = audio::Audio::start(catalog.load("studio").map_err(std::io::Error::other)?);
+            let root = app.path().config_dir()?.join("Tock");
+            let (store, mut settings) = config::Store::open(root.join("settings.json"))?;
+            let catalog = packs::Catalog::new(root.join("packs"));
+            let bank = match catalog.load(&settings.pack) {
+                Ok(b) => b,
+                Err(_) => {
+                    settings.pack = "studio".into();
+                    catalog.load("studio").map_err(std::io::Error::other)?
+                }
+            };
+            catalog.restore(&settings.pack);
+            let audio = audio::Audio::start(bank);
+            if let Some(device) = settings.levels.device.clone() {
+                if audio.device(Some(device)).is_err() {
+                    settings.levels.device = None;
+                }
+            }
+            store.recovered(&settings);
+            let silence = silent::Silence(std::sync::Arc::new(std::sync::RwLock::new(
+                settings.silence,
+            )));
+            let controls =
+                controls::Controls(std::sync::Arc::new(std::sync::RwLock::new(settings.levels)));
+            app.manage(store);
             app.manage(catalog);
-            let silence = silent::Silence::default();
-            let controls = controls::Controls::default();
             app.manage(input::Input::new(
                 audio.clone(),
                 silence.clone(),

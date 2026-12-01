@@ -51,20 +51,7 @@ impl Silence {
 pub fn get_silence(state: tauri::State<Silence>) -> Rules {
     state.0.read().unwrap().clone()
 }
-#[tauri::command]
-pub fn set_silence(state: tauri::State<Silence>, mut rules: Rules) -> Result<(), String> {
-    rules.apps = rules
-        .apps
-        .iter()
-        .map(|s| s.trim().to_owned())
-        .filter(|s| !s.is_empty())
-        .collect();
-    if rules.apps.len() > 128 || rules.apps.iter().any(|s| s.len() > 255) {
-        return Err("Use up to 128 application IDs of at most 255 bytes".into());
-    }
-    *state.0.write().unwrap() = rules;
-    Ok(())
-}
+
 #[cfg(test)]
 mod tests {
     use super::*;

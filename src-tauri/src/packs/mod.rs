@@ -151,6 +151,9 @@ impl Catalog {
     pub fn load(&self, id: &str) -> Result<Bank> {
         self.source(id)?.load()
     }
+    pub fn restore(&self, id: &str) {
+        *self.selected.lock().unwrap() = id.to_owned();
+    }
     pub fn selected(&self) -> String {
         self.selected.lock().unwrap().clone()
     }
@@ -184,14 +187,7 @@ impl Catalog {
 pub fn get_packs(state: tauri::State<Catalog>) -> (String, Vec<Manifest>) {
     (state.selected(), state.list())
 }
-#[tauri::command]
-pub async fn set_pack(
-    state: tauri::State<'_, Catalog>,
-    audio: tauri::State<'_, Audio>,
-    id: String,
-) -> std::result::Result<(), String> {
-    state.select(id, &audio)
-}
+
 #[tauri::command]
 pub async fn import_pack(
     state: tauri::State<'_, Catalog>,
