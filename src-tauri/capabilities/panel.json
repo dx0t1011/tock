@@ -1,0 +1,10 @@
+{
+  "identifier": "panel",
+  "description": "Local Tock panel",
+  "windows": [
+    "panel"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}

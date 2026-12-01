@@ -1,6 +1,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod audio;
+mod input;
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -49,10 +50,13 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             audio::preview,
             audio::output_devices,
-            audio::set_output
+            audio::set_output,
+            input::input_status
         ])
         .setup(|app| {
-            app.manage(audio::Audio::start());
+            let audio = audio::Audio::start();
+            app.manage(input::Input::new(audio.clone()));
+            app.manage(audio);
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let quit = MenuItem::with_id(app, "quit", "Quit Tock", true, None::<&str>)?;
