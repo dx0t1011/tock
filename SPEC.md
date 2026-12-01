@@ -126,12 +126,16 @@ packs/<id>/
 - Импорт: папка, zip, пак Mechvibes.
 - Вариации: 2–4 сэмпла на клавишу, случайный выбор — чтобы не звучало механически.
 
-**Комплект v0.1 (легальный):**
-- `kbsim` (MIT): Cherry MX Blue, Cherry MX Brown, NovelKeys Cream, Holy Panda.
-- `bucklespring` (MIT): IBM Model M.
-- 2–3 пака из Freesound CC0 (атрибуция в About/CREDITS).
-- 3–4 синтезированных пака.
-- Паки Mechvibes в комплект **не включать** (часто «personal use»).
+**Комплект v0.1 (легальный, конкретные источники):**
+- `kbsim` — https://github.com/tplai/kbsim (MIT): Cherry MX Blue, Cherry MX Brown, NovelKeys Cream, Holy Panda. Брать записи из репозитория, сохранить `LICENSE.md`.
+- `bucklespring` — https://github.com/zevv/bucklespring (MIT): семплы IBM Model M.
+- Freesound CC0 (проверить лицензию на странице каждого звука):
+  - https://freesound.org/people/zrrion/sounds/665075/
+  - https://freesound.org/people/bigmonmulgrew/sounds/378084/
+  - другие CC0-записи авторов foxfire, captjack, unicaegames, stavsounds (список: https://purplelink.llc/keyfeel/sound-credits/).
+- 3–4 синтезированных пака (собственный код).
+- Паки Mechvibes в комплект **не включать** (часто «personal use»); брать только CC0/CC BY/MIT и только как импорт пользователем.
+- Все внешние сэмплы: фиксировать версию/коммит, SHA-256 файлов, лицензию и автора в `CREDITS.md`.
 
 ## 10. Производительность
 
