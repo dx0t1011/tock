@@ -24,6 +24,7 @@ pub struct Mixer {
     voices: [Voice; CAPACITY],
     count: usize,
     steal: usize,
+    level: usize,
     hits: Arc<ArrayQueue<Hit>>,
 }
 
@@ -34,6 +35,7 @@ impl Mixer {
             hits,
             count: 0,
             steal: 0,
+            level: FADE,
             voices: [Voice::default(); CAPACITY],
         }
     }
@@ -59,15 +61,26 @@ impl Mixer {
         };
     }
 
+    #[cfg(test)]
     pub fn render<T: cpal::Sample + cpal::FromSample<f32>>(
         &mut self,
         output: &mut [T],
         channels: usize,
     ) {
+        self.render_gated(output, channels, false)
+    }
+    pub fn render_gated<T: cpal::Sample + cpal::FromSample<f32>>(
+        &mut self,
+        output: &mut [T],
+        channels: usize,
+        muted: bool,
+    ) {
         // Bound callback work even while another thread floods the queue.
         for _ in 0..self.hits.capacity() {
             let Some(hit) = self.hits.pop() else { break };
-            self.trigger(hit);
+            if !muted {
+                self.trigger(hit);
+            }
         }
         if self.count == 0 {
             output.fill(T::EQUILIBRIUM);
@@ -92,7 +105,17 @@ impl Mixer {
                     i += 1;
                 }
             }
-            frame.fill(T::from_sample(sum.clamp(-1., 1.)));
+            self.level = if muted {
+                self.level.saturating_sub(1)
+            } else {
+                (self.level + 1).min(FADE)
+            };
+            frame.fill(T::from_sample(
+                (sum * self.level as f32 / FADE as f32).clamp(-1., 1.),
+            ));
+            if self.level == 0 {
+                self.count = 0;
+            }
         }
     }
 }

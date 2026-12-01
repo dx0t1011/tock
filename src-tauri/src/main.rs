@@ -2,6 +2,7 @@
 
 mod audio;
 mod input;
+mod silent;
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -51,11 +52,15 @@ fn main() {
             audio::preview,
             audio::output_devices,
             audio::set_output,
-            input::input_status
+            input::input_status,
+            silent::get_silence,
+            silent::set_silence
         ])
         .setup(|app| {
             let audio = audio::Audio::start();
-            app.manage(input::Input::new(audio.clone()));
+            let silence = silent::Silence::default();
+            app.manage(input::Input::new(audio.clone(), silence.clone()));
+            app.manage(silence);
             app.manage(audio);
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);

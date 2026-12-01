@@ -4,6 +4,7 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use crossbeam_queue::ArrayQueue;
 use mixer::{Hit, Mixer};
 use sample::Sample;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::{
     io::Cursor,
     sync::{
@@ -21,11 +22,13 @@ enum Request {
 }
 
 #[derive(Clone)]
-pub struct Audio(SyncSender<Request>);
+pub struct Audio(SyncSender<Request>, Arc<AtomicBool>);
 
 impl Audio {
     pub fn start() -> Self {
         let (tx, rx) = mpsc::sync_channel(256);
+        let muted = Arc::new(AtomicBool::new(false));
+        let gate = muted.clone();
         std::thread::Builder::new()
             .name("tock-output".into())
             .spawn(move || {
@@ -33,7 +36,7 @@ impl Audio {
                     Sample::wav(Cursor::new(include_bytes!("click.wav"))).expect("bundled click");
                 let bank = vec![sample];
                 let mut device = None;
-                let mut output = Output::open(&bank, None).ok();
+                let mut output = Output::open(&bank, None, &gate).ok();
                 let mut playing = false;
                 loop {
                     let event = if playing {
@@ -50,7 +53,7 @@ impl Audio {
                                 playing = false;
                             }
                             if output.is_none() {
-                                output = Output::open(&bank, device.as_deref()).ok();
+                                output = Output::open(&bank, device.as_deref(), &gate).ok();
                             }
                             if let Some(o) = &output {
                                 let _ = o.queue.push(hit);
@@ -63,7 +66,7 @@ impl Audio {
                             }
                         }
                         Ok(Request::SetDevice(name, reply)) => {
-                            let result = Output::open(&bank, name.as_deref()).map(|next| {
+                            let result = Output::open(&bank, name.as_deref(), &gate).map(|next| {
                                 output = Some(next);
                                 device = name;
                                 playing = false;
@@ -83,10 +86,17 @@ impl Audio {
                 }
             })
             .expect("start output thread");
-        Self(tx)
+        Self(tx, muted)
+    }
+
+    pub fn mute(&self, value: bool) {
+        self.1.store(value, Ordering::Release);
     }
 
     pub fn play(&self, sample: usize, gain: f32) {
+        if self.1.load(Ordering::Acquire) {
+            return;
+        }
         let _ = self.0.try_send(Request::Play(Hit {
             sample,
             gain: gain.clamp(0., 1.),
@@ -109,7 +119,7 @@ struct Output {
 }
 
 impl Output {
-    fn open(bank: &[Sample], name: Option<&str>) -> Result<Self, String> {
+    fn open(bank: &[Sample], name: Option<&str>, gate: &Arc<AtomicBool>) -> Result<Self, String> {
         let host = cpal::default_host();
         let device = match name {
             Some(name) => host
@@ -135,10 +145,13 @@ impl Output {
                     queue.clone(),
                 );
                 let channels = config.channels as usize;
+                let gate = gate.clone();
                 let failed = failed.clone();
                 device.build_output_stream(
                     &config,
-                    move |out: &mut [$t], _| mixer.render(out, channels),
+                    move |out: &mut [$t], _| {
+                        mixer.render_gated(out, channels, gate.load(Ordering::Acquire))
+                    },
                     move |_| failed.store(true, std::sync::atomic::Ordering::Relaxed),
                     None,
                 )
@@ -163,7 +176,8 @@ impl Output {
 }
 
 #[tauri::command]
-pub fn preview(audio: tauri::State<Audio>) {
+pub fn preview(audio: tauri::State<Audio>, silence: tauri::State<crate::silent::Silence>) {
+    audio.mute(silence.active());
     audio.play(0, 0.35);
 }
 
@@ -199,7 +213,7 @@ mod tests {
     #[ignore = "requires a physical default output"]
     fn device_smoke() {
         let sample = Sample::wav(Cursor::new(include_bytes!("click.wav"))).unwrap();
-        let out = Output::open(&[sample], None).unwrap();
+        let out = Output::open(&[sample], None, &Arc::new(AtomicBool::new(false))).unwrap();
         out.queue
             .push(Hit {
                 sample: 0,

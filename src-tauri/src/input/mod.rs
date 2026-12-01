@@ -55,21 +55,32 @@ pub struct Input {
 }
 
 impl Input {
-    pub fn new(audio: Audio) -> Self {
+    pub fn new(audio: Audio, silence: crate::silent::Silence) -> Self {
         let queue = Arc::new(ArrayQueue::<Stroke>::new(256));
         let incoming = queue.clone();
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = stop.clone();
         let worker = thread::spawn(move || {
+            let mut last_hit = None::<std::time::Instant>;
             while !stopped.load(Ordering::Acquire) {
+                let muted = silence.active();
+                audio.mute(muted);
                 while let Some(stroke) = incoming.pop() {
+                    if muted {
+                        continue;
+                    }
+                    last_hit = Some(std::time::Instant::now());
                     let gain = match stroke.key {
                         Key::Modifier => 0.22,
                         _ => 0.35,
                     };
                     audio.play(0, if stroke.down { gain } else { gain * 0.6 });
                 }
-                thread::park();
+                if last_hit.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(10)) {
+                    thread::park_timeout(std::time::Duration::from_millis(100));
+                } else {
+                    thread::park();
+                }
             }
         });
         let sender = EventSender {
