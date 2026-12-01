@@ -1,3 +1,6 @@
+use crate::packs::Bank;
+#[cfg(test)]
+use std::io::Cursor;
 mod mixer;
 pub mod sample;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
@@ -6,7 +9,6 @@ use mixer::{Hit, Mixer};
 use sample::Sample;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::{
-    io::Cursor,
     sync::{
         mpsc::{self, RecvTimeoutError, SyncSender},
         Arc,
@@ -18,6 +20,7 @@ const IDLE: Duration = Duration::from_secs(12);
 
 enum Request {
     Play(Hit),
+    Pack(Box<Bank>, mpsc::Sender<Result<(), String>>),
     SetDevice(Option<String>, mpsc::Sender<Result<(), String>>),
 }
 
@@ -25,18 +28,16 @@ enum Request {
 pub struct Audio(SyncSender<Request>, Arc<AtomicBool>);
 
 impl Audio {
-    pub fn start() -> Self {
+    pub fn start(mut bank: Bank) -> Self {
         let (tx, rx) = mpsc::sync_channel(256);
         let muted = Arc::new(AtomicBool::new(false));
         let gate = muted.clone();
         std::thread::Builder::new()
             .name("tock-output".into())
             .spawn(move || {
-                let sample =
-                    Sample::wav(Cursor::new(include_bytes!("click.wav"))).expect("bundled click");
-                let bank = vec![sample];
+                let mut rng = 0x5badf00du32;
                 let mut device = None;
-                let mut output = Output::open(&bank, None, &gate).ok();
+                let mut output = Output::open(&bank.samples, None, &gate).ok();
                 let mut playing = false;
                 loop {
                     let event = if playing {
@@ -45,7 +46,11 @@ impl Audio {
                         rx.recv().map_err(|_| RecvTimeoutError::Disconnected)
                     };
                     match event {
-                        Ok(Request::Play(hit)) => {
+                        Ok(Request::Play(mut hit)) => {
+                            let Some(index) = bank.pick(hit.sample, &mut rng) else {
+                                continue;
+                            };
+                            hit.sample = index;
                             if output.as_ref().is_some_and(|o| {
                                 o.failed.load(std::sync::atomic::Ordering::Relaxed)
                             }) {
@@ -53,7 +58,7 @@ impl Audio {
                                 playing = false;
                             }
                             if output.is_none() {
-                                output = Output::open(&bank, device.as_deref(), &gate).ok();
+                                output = Output::open(&bank.samples, device.as_deref(), &gate).ok();
                             }
                             if let Some(o) = &output {
                                 let _ = o.queue.push(hit);
@@ -65,12 +70,31 @@ impl Audio {
                                 }
                             }
                         }
+                        Ok(Request::Pack(next, reply)) => {
+                            let result = Output::open(&next.samples, device.as_deref(), &gate);
+                            match result {
+                                Ok(o) => {
+                                    output = Some(o);
+                                    bank = *next;
+                                    playing = false;
+                                    let _ = reply.send(Ok(()));
+                                }
+                                Err(_) if output.is_none() => {
+                                    bank = *next;
+                                    let _ = reply.send(Ok(()));
+                                }
+                                Err(e) => {
+                                    let _ = reply.send(Err(e));
+                                }
+                            }
+                        }
                         Ok(Request::SetDevice(name, reply)) => {
-                            let result = Output::open(&bank, name.as_deref(), &gate).map(|next| {
-                                output = Some(next);
-                                device = name;
-                                playing = false;
-                            });
+                            let result =
+                                Output::open(&bank.samples, name.as_deref(), &gate).map(|next| {
+                                    output = Some(next);
+                                    device = name;
+                                    playing = false;
+                                });
                             let _ = reply.send(result);
                         }
                         Err(RecvTimeoutError::Timeout) => {
@@ -87,6 +111,14 @@ impl Audio {
             })
             .expect("start output thread");
         Self(tx, muted)
+    }
+
+    pub fn replace(&self, bank: Bank) -> Result<(), String> {
+        let (tx, rx) = mpsc::channel();
+        self.0
+            .send(Request::Pack(Box::new(bank), tx))
+            .map_err(|e| e.to_string())?;
+        rx.recv().map_err(|e| e.to_string())?
     }
 
     pub fn mute(&self, value: bool) {

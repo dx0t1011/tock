@@ -3,6 +3,7 @@
 mod audio;
 mod controls;
 mod input;
+mod packs;
 mod silent;
 
 use tauri::{
@@ -78,10 +79,15 @@ fn main() {
             controls::get_levels,
             controls::set_levels,
             close_panel,
-            open_project
+            open_project,
+            packs::get_packs,
+            packs::set_pack,
+            packs::import_pack
         ])
         .setup(|app| {
-            let audio = audio::Audio::start();
+            let catalog = packs::Catalog::new(app.path().app_data_dir()?.join("packs"));
+            let audio = audio::Audio::start(catalog.load("studio").map_err(std::io::Error::other)?);
+            app.manage(catalog);
             let silence = silent::Silence::default();
             let controls = controls::Controls::default();
             app.manage(input::Input::new(

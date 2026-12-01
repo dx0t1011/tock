@@ -21,12 +21,23 @@
   }
   onMount(() => { void action(async () => {
     [levels,rules,status,devices] = await Promise.all([invoke<typeof levels>('get_levels'), invoke<typeof rules>('get_silence'), invoke<string>('input_status'), invoke<string[]>('output_devices')]);
+    [pack,packs]=await invoke<[string,typeof packs]>('get_packs');
     draft=rules.apps.join('\n'); ready=true;
   }); });
   const saveLevels = () => action(()=>invoke('set_levels',{levels:$state.snapshot(levels)}));
   const saveRules = () => action(()=>invoke('set_silence',{rules:$state.snapshot(rules)}));
   async function preview() {
     pressing=true; await action(()=>invoke('preview')); setTimeout(()=>pressing=false,150);
+  }
+  async function importPack(folder:boolean) {
+    await action(async()=>{
+      const id=await invoke<string|null>('import_pack',{folder});
+      if(id) {await invoke('set_pack',{id}); [pack,packs]=await invoke<[string,typeof packs]>('get_packs');}
+    });
+  }
+  async function choosePack(event:Event) {
+    const target=event.currentTarget as HTMLSelectElement;
+    const id=target.value; await action(async()=>{await invoke('set_pack',{id});pack=id;}); target.value=pack;
   }
   async function chooseDevice(event:Event) {
     const device = (event.currentTarget as HTMLSelectElement).value || null;
@@ -48,10 +59,11 @@
         <span class="keycap" aria-hidden="true">T</span>
       </button>
       <fieldset disabled={!ready}><legend>Playback</legend>
-        <div class="row"><label for="pack">Sound pack</label><select id="pack" bind:value={pack}>{#each packs as item}<option value={item.id}>{item.name}</option>{/each}</select></div>
+        <div class="row"><label for="pack">Sound pack</label><select id="pack" value={pack} onchange={choosePack}>{#each packs as item}<option value={item.id}>{item.name}</option>{/each}</select></div>
         <div class="slider"><label for="volume">Volume <output>{Math.round(levels.volume*100)}%</output></label><input id="volume" type="range" min="0" max="1" step=".01" bind:value={levels.volume} onchange={saveLevels}></div>
         <div class="row"><label for="device">Output</label><select id="device" value={levels.device??''} onchange={chooseDevice}><option value="">System default</option>{#each devices as device}<option>{device}</option>{/each}</select></div>
       </fieldset>
+      <div class="imports"><span>Import pack</span><button class="secondary" onclick={()=>importPack(true)}>Folder</button><button class="secondary" onclick={()=>importPack(false)}>ZIP</button></div>
     {:else if page==='Keys'}
       <fieldset disabled={!ready}><legend>Play sounds for</legend>
         {#each groups as group,i}<div class="row"><label for={'group'+i}>{group}</label><input id={'group'+i} type="checkbox" bind:checked={levels.keys[i]} onchange={saveLevels}></div>{/each}

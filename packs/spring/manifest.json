@@ -1,0 +1,57 @@
+{
+  "id": "spring",
+  "name": "Spring resonance",
+  "author": "Tock contributors",
+  "license": "MIT",
+  "source": "https://github.com/dx0t1011/tock",
+  "keys": {
+    "down.regular": [
+      "down/regular-0.wav",
+      "down/regular-1.wav"
+    ],
+    "down.space": [
+      "down/space-0.wav",
+      "down/space-1.wav"
+    ],
+    "down.enter": [
+      "down/enter-0.wav",
+      "down/enter-1.wav"
+    ],
+    "down.backspace": [
+      "down/backspace-0.wav",
+      "down/backspace-1.wav"
+    ],
+    "down.modifier": [
+      "down/modifier-0.wav",
+      "down/modifier-1.wav"
+    ],
+    "down.function": [
+      "down/function-0.wav",
+      "down/function-1.wav"
+    ],
+    "up.regular": [
+      "up/regular-0.wav",
+      "up/regular-1.wav"
+    ],
+    "up.space": [
+      "up/space-0.wav",
+      "up/space-1.wav"
+    ],
+    "up.enter": [
+      "up/enter-0.wav",
+      "up/enter-1.wav"
+    ],
+    "up.backspace": [
+      "up/backspace-0.wav",
+      "up/backspace-1.wav"
+    ],
+    "up.modifier": [
+      "up/modifier-0.wav",
+      "up/modifier-1.wav"
+    ],
+    "up.function": [
+      "up/function-0.wav",
+      "up/function-1.wav"
+    ]
+  }
+}

@@ -29,5 +29,18 @@ fn main() {
         }
         _ => panic!("Tock supports macOS and Windows"),
     }
+    println!("cargo:rerun-if-changed=../packs");
+    let root = std::path::Path::new("../packs");
+    let hashes: std::collections::BTreeMap<String, String> =
+        serde_json::from_slice(&std::fs::read(root.join("checksums.json")).unwrap()).unwrap();
+    use sha2::Digest;
+    for (name, expected) in hashes {
+        let bytes = std::fs::read(root.join(&name)).expect("bundled resource");
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(bytes)),
+            expected,
+            "corrupt {name}"
+        );
+    }
     tauri_build::build()
 }

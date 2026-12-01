@@ -75,7 +75,7 @@ impl Input {
                     }
                     last_hit = Some(std::time::Instant::now());
                     if let Some(gain) = controls.0.read().unwrap().gain(stroke) {
-                        audio.play(0, gain);
+                        audio.play(stroke.key as usize + if stroke.down { 0 } else { 6 }, gain);
                     }
                 }
                 if last_hit.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(10)) {
