@@ -1,0 +1,104 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    Manager, WebviewWindowBuilder,
+};
+
+fn toggle_panel(app: &tauri::AppHandle, tray: tauri::Rect) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window("panel") {
+        return window.close();
+    }
+    let config = &app.config().app.windows[0];
+    let window = WebviewWindowBuilder::from_config(app, config)?.build()?;
+    let scale = window.scale_factor()?;
+    let origin = tray.position.to_physical::<i32>(scale);
+    let extent = tray.size.to_physical::<u32>(scale);
+    let size = window.outer_size()?;
+    if let Some(monitor) = app.monitor_from_point(origin.x.into(), origin.y.into())? {
+        let area = monitor.work_area();
+        let x = origin.x + (extent.width as i32 - size.width as i32) / 2;
+        let y = if origin.y > area.position.y + area.size.height as i32 / 2 {
+            origin.y - size.height as i32
+        } else {
+            origin.y + extent.height as i32
+        };
+        let clamp = |p: i32, lo: i32, hi: i32| p.clamp(lo, hi.max(lo));
+        window.set_position(tauri::PhysicalPosition::new(
+            clamp(
+                x,
+                area.position.x,
+                area.position.x + area.size.width as i32 - size.width as i32,
+            ),
+            clamp(
+                y,
+                area.position.y,
+                area.position.y + area.size.height as i32 - size.height as i32,
+            ),
+        ))?;
+    }
+    window.show()?;
+    window.set_focus()
+}
+
+fn main() {
+    tauri::Builder::default()
+        .setup(|app| {
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            let quit = MenuItem::with_id(app, "quit", "Quit Tock", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&quit])?;
+            TrayIconBuilder::new()
+                .icon(tauri::image::Image::from_bytes(include_bytes!(
+                    "../icons/tray.png"
+                ))?)
+                .icon_as_template(true)
+                .tooltip("Tock")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| {
+                    if event.id == "quit" {
+                        app.exit(0)
+                    }
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        rect,
+                        ..
+                    } = event
+                    {
+                        if let Err(error) = toggle_panel(tray.app_handle(), rect) {
+                            eprintln!("Opening panel: {error}");
+                        }
+                    }
+                })
+                .build(app)?;
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("initialize Tock")
+        .run(|_, event| {
+            if let tauri::RunEvent::ExitRequested {
+                api, code: None, ..
+            } = event
+            {
+                api.prevent_exit();
+            }
+        });
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn panel_is_lazy_and_hidden() {
+        let config: tauri::Config =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(config.app.windows.len(), 1);
+        let panel = &config.app.windows[0];
+        assert!(!panel.create && !panel.visible && panel.transparent && !panel.decorations);
+        assert_eq!((panel.width, panel.height), (380., 560.));
+    }
+}
