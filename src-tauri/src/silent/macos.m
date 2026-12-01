@@ -4,11 +4,12 @@
 
 // A running default microphone also covers calls after the user switches apps.
 static bool microphone_running(void) {
-    if (@available(macOS 14.2, *)) {
+    {
         AudioObjectPropertyAddress list = {kAudioHardwarePropertyProcessObjectList,
             kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain};
         AudioObjectPropertyAddress input = {kAudioProcessPropertyIsRunningInput,
             kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain};
+        if (!AudioObjectHasProperty(kAudioObjectSystemObject, &list)) return false;
         UInt32 size = 0;
         if (AudioObjectGetPropertyDataSize(kAudioObjectSystemObject, &list, 0, NULL, &size) != noErr || !size)
             return false;
