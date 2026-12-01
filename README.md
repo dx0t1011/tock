@@ -23,6 +23,10 @@ The nine built-in packs are credited in [CREDITS.md](CREDITS.md). Spring resonan
 
 Quit Tock from its tray menu. On macOS, move Tock.app to Trash. On Windows, uninstall the MSI in Settings → Apps or delete the portable folder. To also remove preferences and imported packs, delete `~/Library/Application Support/Tock/` or `%APPDATA%\Tock\` respectively.
 
+## Performance
+
+Measured on a macOS arm64 release build: 10.66 MiB app bundle, ~75 MB RSS at idle with the panel not created, 0% CPU at idle, and 2.66 ms p95 internal queue-to-PCM latency. The idle-memory target was revised from 45 MB to 90 MB after measurement; details and further optimisation ideas are in [docs/perf.md](docs/perf.md).
+
 ## Development
 
 Install stable Rust, Node 22 and the native Tauri prerequisites for your platform. On macOS, install the Xcode command line tools. On Windows, install the MSVC C++ build tools and Windows SDK.
