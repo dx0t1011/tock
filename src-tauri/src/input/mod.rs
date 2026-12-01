@@ -8,6 +8,10 @@ use std::thread;
 
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(any(windows, test))]
+mod scancode;
+#[cfg(windows)]
+mod windows;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Key {
@@ -74,7 +78,9 @@ impl Input {
         };
         #[cfg(target_os = "macos")]
         let mut source: Option<Box<dyn KeySource>> = Some(Box::new(macos::MacSource::default()));
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        let mut source: Option<Box<dyn KeySource>> = Some(Box::new(windows::WinSource::default()));
+        #[cfg(not(any(windows, target_os = "macos")))]
         let mut source: Option<Box<dyn KeySource>> = None;
         let status = match source.as_mut() {
             Some(source) => source.start(sender).err().unwrap_or_default(),
