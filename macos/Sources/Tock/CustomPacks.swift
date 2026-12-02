@@ -18,7 +18,13 @@ enum CustomPacks {
             URL(fileURLWithPath: "Resources/Packs", isDirectory: true),
         ]
         return candidates.compactMap { $0 }.first { folder in
-            ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).isEmpty == false
+            let items = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+            return items.contains { item in
+                isFolder(item) && (
+                    !audioFiles(in: item).isEmpty
+                    || FileManager.default.fileExists(atPath: item.appendingPathComponent("config.json").path)
+                )
+            }
         }
     }
 
@@ -127,10 +133,16 @@ enum CustomPacks {
                 let line = raw.trimmingCharacters(in: .whitespaces)
                 let lower = line.lowercased()
                 if lower.contains("лиценз") || lower.contains("license") || lower.contains("cc0") || lower.contains("cc by") {
-                    let compact = line.replacingOccurrences(of: "Лицензия:", with: "")
+                    var compact = line.replacingOccurrences(of: "Лицензия:", with: "")
                         .replacingOccurrences(of: "License:", with: "")
                         .trimmingCharacters(in: .whitespaces)
-                    return String(compact.prefix(46))
+                    if let bracket = compact.firstIndex(of: "(") {
+                        compact = String(compact[..<bracket]).trimmingCharacters(in: .whitespaces)
+                    }
+                    compact = compact
+                        .replacingOccurrences(of: "Creative Commons 0", with: "CC0")
+                        .replacingOccurrences(of: "Creative Commons Attribution 4.0 International", with: "CC BY 4.0")
+                    return String(compact.prefix(34))
                 }
             }
         }

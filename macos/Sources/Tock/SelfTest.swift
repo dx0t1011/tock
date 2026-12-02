@@ -226,7 +226,7 @@ enum SelfTest {
     }
 
     static func demo(packID: String, to path: String) {
-        guard let pack = PackCatalog.builtIn.first(where: { $0.id == packID }) else {
+        guard let pack = SoundLibrary.shared.packs.first(where: { $0.id == packID }) else {
             print("нет пака \(packID)")
             return
         }
