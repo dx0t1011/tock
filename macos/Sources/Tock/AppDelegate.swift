@@ -3,8 +3,19 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var panel: PanelWindow!
+    private var monitor: KeyMonitor?
+    private let services = AppServices.shared
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AudioOut.shared.setup(preferBuiltIn: Prefs.shared.builtInSpeakers)
+        services.director.setTune(Prefs.shared.tuneID)
+        SoundLibrary.shared.reloadCustom()
+        SoundLibrary.shared.select(Prefs.shared.packID)
+        Stats.shared.start()
+
+        let monitor = KeyMonitor(director: services.director)
+        _ = monitor.start()
+        self.monitor = monitor
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
@@ -21,7 +32,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-            FileHandle.standardError.write("TOCK: timer fired\n".data(using: .utf8)!)
             self?.showPanel()
         }
     }

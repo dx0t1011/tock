@@ -1,0 +1,256 @@
+import AVFoundation
+import Foundation
+
+/// Паки из файлов: встроенные записи и то, что добавил пользователь.
+/// Папки читаются как есть, файлы внутри не меняются.
+enum CustomPacks {
+    static var root: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let url = base.appendingPathComponent("Klats/Packs", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    /// В собранном приложении записи лежат в Resources, при запуске из .build берём их из проекта.
+    private static var bundledFolder: URL? {
+        let candidates = [
+            Bundle.main.resourceURL?.appendingPathComponent("Packs/Rainy 75", isDirectory: true),
+            URL(fileURLWithPath: "Resources/Packs/Rainy 75", isDirectory: true),
+        ]
+        return candidates.compactMap { $0 }.first { !audioFiles(in: $0).isEmpty }
+    }
+
+    private static let extensions: Set<String> = ["wav", "aif", "aiff", "caf", "mp3", "m4a", "flac"]
+
+    private static func audioFiles(in folder: URL) -> [URL] {
+        let items = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        return items
+            .filter { extensions.contains($0.pathExtension.lowercased()) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    private static func mechvibesConfig(in folder: URL) -> [String: Any]? {
+        guard let raw = try? Data(contentsOf: folder.appendingPathComponent("config.json")) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any]
+    }
+
+    static func bundled() -> [PackInfo] {
+        guard let folder = bundledFolder else { return [] }
+        return [PackInfo(
+            id: PackCatalog.defaultID,
+            name: "Rainy 75",
+            note: "Живая запись этой клавиатуры, свободная лицензия CC0",
+            group: .recorded,
+            symbol: "cloud.rain.fill",
+            tint: (0.3, 0.42, 0.62),
+            make: { load(folder) }
+        )]
+    }
+
+    static func scan() -> [PackInfo] {
+        let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+        return folders
+            .filter { !audioFiles(in: $0).isEmpty }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            .map { folder in
+                let config = mechvibesConfig(in: folder)
+                return PackInfo(
+                    id: "custom:" + folder.lastPathComponent,
+                    name: folder.lastPathComponent,
+                    note: config.map { credit($0, folder: folder) } ?? "Своя папка, файлов: \(audioFiles(in: folder).count)",
+                    group: config == nil ? .custom : .recorded,
+                    symbol: config == nil ? "folder.fill" : "waveform.circle.fill",
+                    tint: (0.35, 0.6, 0.55),
+                    make: { load(folder) }
+                )
+            }
+    }
+
+    private static func credit(_ config: [String: Any], folder: URL) -> String {
+        let author = config["author"] as? String ?? "неизвестен"
+        let license = (try? String(contentsOf: folder.appendingPathComponent("LICENSE.txt"), encoding: .utf8)) ?? ""
+        let isPersonal = license.lowercased().contains("personal use")
+        return "Автор: \(author)" + (isPersonal ? ". Только для личного использования" : "")
+    }
+
+    /// Копирует папку или zip к себе. Возвращает id нового пака, если в нём нашёлся звук.
+    static func importItem(_ source: URL) -> String? {
+        guard source.pathExtension.lowercased() == "zip" else {
+            return importFolder(source, title: source.lastPathComponent)
+        }
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: temp) }
+
+        let unzip = Process()
+        unzip.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+        unzip.arguments = ["-x", "-k", source.path, temp.path]
+        guard (try? unzip.run()) != nil else { return nil }
+        unzip.waitUntilExit()
+        guard unzip.terminationStatus == 0 else { return nil }
+
+        let title = (mechvibesConfig(in: temp)?["name"] as? String) ?? source.deletingPathExtension().lastPathComponent
+        return importFolder(temp, title: title)
+    }
+
+    private static func importFolder(_ source: URL, title: String) -> String? {
+        guard !audioFiles(in: source).isEmpty else { return nil }
+        let clean = String(title.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-").prefix(40))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        var target = root.appendingPathComponent(clean, isDirectory: true)
+        var suffix = 2
+        while FileManager.default.fileExists(atPath: target.path) {
+            target = root.appendingPathComponent("\(clean) \(suffix)", isDirectory: true)
+            suffix += 1
+        }
+        do {
+            try FileManager.default.copyItem(at: source, to: target)
+            return "custom:" + target.lastPathComponent
+        } catch {
+            NSLog("Klats: пак не скопирован: \(error)")
+            return nil
+        }
+    }
+
+    static func remove(_ id: String) {
+        let name = id.replacingOccurrences(of: "custom:", with: "")
+        try? FileManager.default.trashItem(at: root.appendingPathComponent(name, isDirectory: true), resultingItemURL: nil)
+    }
+
+    private static func load(_ folder: URL) -> RawBank {
+        if let config = mechvibesConfig(in: folder), let bank = loadMechvibes(config, folder: folder) {
+            return bank
+        }
+
+        var keys: [[Float]] = []
+        var release: [[Float]] = []
+        var named: [String: [Float]] = [:]
+
+        for url in audioFiles(in: folder) {
+            guard let samples = readClip(url) else { continue }
+            let name = url.deletingPathExtension().lastPathComponent.lowercased()
+            if name.hasPrefix("space") {
+                named["space"] = samples
+            } else if name.hasPrefix("enter") || name.hasPrefix("return") {
+                named["enter"] = samples
+            } else if name.hasPrefix("delete") || name.hasPrefix("backspace") {
+                named["delete"] = samples
+            } else if name.hasPrefix("click") || name.hasPrefix("mouse") {
+                named["click"] = samples
+            } else if name.hasPrefix("up") || name.hasPrefix("release") {
+                release.append(samples)
+            } else {
+                keys.append(samples)
+            }
+        }
+
+        if keys.isEmpty { keys = Array(named.values) }
+        let fallback = keys.first ?? [0, 0]
+        var rng = RNG(seed: 400)
+        return RawBank(
+            keys: keys.isEmpty ? [fallback] : keys,
+            release: release,
+            space: named["space"] ?? fallback,
+            enter: named["enter"] ?? fallback,
+            delete: named["delete"] ?? fallback,
+            click: named["click"] ?? softTick(&rng),
+            pitchSpread: 0.025
+        )
+    }
+
+    /// Формат Mechvibes: один файл и разметка в миллисекундах. Версия 2 размечает по имени клавиши
+    /// и задаёт [начало, конец], первая — по скан-коду и задаёт [начало, длительность].
+    private static func loadMechvibes(_ config: [String: Any], folder: URL) -> RawBank? {
+        guard let name = (config["audio_file"] ?? config["sound"]) as? String,
+              let audio = decode(folder.appendingPathComponent((name as NSString).lastPathComponent), maxSeconds: 300) else { return nil }
+
+        var down: [String: [Double]] = [:]
+        var up: [[Double]] = []
+        if let definitions = config["definitions"] as? [String: [String: Any]] {
+            for (code, definition) in definitions {
+                guard let timing = definition["timing"] as? [[Double]], let first = timing.first, first.count == 2 else { continue }
+                down[code] = first
+                if timing.count > 1, timing[1].count == 2, timing[1] != first { up.append(timing[1]) }
+            }
+        } else if let defines = config["defines"] as? [String: Any] {
+            for (code, value) in defines {
+                if let range = value as? [Double], range.count == 2 {
+                    down[code] = [range[0], range[0] + range[1]]
+                }
+            }
+        }
+
+        func cut(_ range: [Double]) -> [Float] {
+            let start = max(0, Int(range[0] * Double(SR) / 1000))
+            let end = min(audio.count, Int(range[1] * Double(SR) / 1000))
+            guard start < end else { return [0, 0] }
+            return prepared(Array(audio[start..<end]))
+        }
+
+        let space = down["Space"] ?? down["57"]
+        let distinct = Set(down.values.filter { $0 != space }).sorted { $0[0] < $1[0] }
+        guard !distinct.isEmpty else { return nil }
+
+        let keys = distinct.map(cut)
+        var rng = RNG(seed: 400)
+        return RawBank(
+            keys: keys,
+            release: Set(up).sorted { $0[0] < $1[0] }.map(cut),
+            space: space.map(cut) ?? keys[0],
+            enter: (down["Enter"] ?? down["28"]).map(cut) ?? keys[0],
+            delete: (down["Backspace"] ?? down["14"]).map(cut) ?? keys[0],
+            click: softTick(&rng),
+            pitchSpread: 0.025
+        )
+    }
+
+    /// Читает файл и сводит его в моно 48 кГц.
+    static func decode(_ url: URL, maxSeconds: Double) -> [Float]? {
+        guard let file = try? AVAudioFile(forReading: url) else { return nil }
+        let input = file.processingFormat
+        let frames = AVAudioFrameCount(min(file.length, Int64(input.sampleRate * maxSeconds)))
+        guard frames > 0,
+              let source = AVAudioPCMBuffer(pcmFormat: input, frameCapacity: frames),
+              (try? file.read(into: source, frameCount: frames)) != nil,
+              let output = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Double(SR), channels: 1, interleaved: false),
+              let converter = AVAudioConverter(from: input, to: output) else { return nil }
+        converter.downmix = true
+
+        let capacity = AVAudioFrameCount(Double(frames) * Double(SR) / input.sampleRate) + 1024
+        guard let result = AVAudioPCMBuffer(pcmFormat: output, frameCapacity: capacity) else { return nil }
+
+        var supplied = false
+        var error: NSError?
+        converter.convert(to: result, error: &error) { _, status in
+            if supplied {
+                status.pointee = .endOfStream
+                return nil
+            }
+            supplied = true
+            status.pointee = .haveData
+            return source
+        }
+        guard error == nil, let channel = result.floatChannelData?[0] else { return nil }
+        return Array(UnsafeBufferPointer(start: channel, count: Int(result.frameLength)))
+    }
+
+    /// Короткий файл-клавиша на общей громкости.
+    private static func readClip(_ url: URL) -> [Float]? {
+        guard let samples = decode(url, maxSeconds: 2), !samples.isEmpty else { return nil }
+        return prepared(samples)
+    }
+
+    /// В живых записях много гула от стола ниже 120 Гц. Динамики ноутбука его не воспроизводят,
+    /// а громкость выравнивалась бы по нему, поэтому убираем перед выравниванием.
+    private static func prepared(_ samples: [Float]) -> [Float] {
+        var tone = Tone(samples: samples)
+        tone.highpass(120)
+        tone.highpass(120)
+
+        // Тишину в начале срезаем уже после фильтра: иначе звук опаздывает за нажатием.
+        let peak = tone.s.map(abs).max() ?? 0
+        if let onset = tone.s.firstIndex(where: { abs($0) > peak * 0.1 }) {
+            tone.s.removeFirst(max(0, onset - 48))
+        }
+        return tone.finished()
+    }
+}

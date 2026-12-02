@@ -11,6 +11,7 @@ final class PanelWindow: NSPanel {
             defer: false
         )
         contentViewController = content
+        setContentSize(NSSize(width: 380, height: 560))
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true

@@ -1,12 +1,12 @@
 import AppKit
 
-/// Rounded translucent capsule used across the panel, matching the liquid-glass reference.
-final class GlassCapsule: NSView {
-    init() {
+/// Rounded translucent capsule used across the panel.
+class GlassCapsule: NSView {
+    init(radius: CGFloat = 16) {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.backgroundColor = NSColor.white.withAlphaComponent(0.55).cgColor
-        layer?.cornerRadius = 16
+        layer?.cornerRadius = radius
         layer?.borderWidth = 1
         layer?.borderColor = NSColor.white.withAlphaComponent(0.75).cgColor
         layer?.shadowColor = NSColor.black.cgColor
@@ -15,8 +15,49 @@ final class GlassCapsule: NSView {
         layer?.shadowOffset = CGSize(width: 0, height: 4)
     }
 
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError() }
+    required init?(coder: NSCoder) { nil }
+}
+
+final class PackRow: GlassCapsule {
+    let packID: String
+    var onPick: ((String) -> Void)?
+
+    init(pack: PackInfo, selected: Bool) {
+        packID = pack.id
+        super.init()
+        translatesAutoresizingMaskIntoConstraints = false
+        heightAnchor.constraint(equalToConstant: 56).isActive = true
+
+        if selected {
+            layer?.backgroundColor = NSColor(calibratedRed: 0.36, green: 0.55, blue: 0.94, alpha: 0.22).cgColor
+            layer?.borderColor = NSColor(calibratedRed: 0.36, green: 0.55, blue: 0.94, alpha: 0.55).cgColor
+        }
+
+        let title = NSTextField(labelWithString: pack.name)
+        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        title.textColor = NSColor(calibratedWhite: 0.10, alpha: 1)
+        title.translatesAutoresizingMaskIntoConstraints = false
+
+        let detail = NSTextField(labelWithString: pack.note)
+        detail.font = .systemFont(ofSize: 10.5, weight: .regular)
+        detail.textColor = NSColor(calibratedWhite: 0.42, alpha: 1)
+        detail.translatesAutoresizingMaskIntoConstraints = false
+
+        addSubview(title)
+        addSubview(detail)
+        NSLayoutConstraint.activate([
+            title.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            title.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+            detail.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            detail.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 1),
+        ])
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func mouseDown(with event: NSEvent) {
+        onPick?(packID)
+    }
 }
 
 final class PanelViewController: NSViewController {
@@ -34,22 +75,41 @@ final class PanelViewController: NSViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        buildUI()
+        rebuild()
     }
 
-    private func buildUI() {
+    @objc private func rebuild() {
+        view.subviews.forEach { $0.removeFromSuperview() }
+
+        let scroll = NSScrollView()
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        scroll.hasVerticalScroller = true
+        scroll.drawsBackground = false
+        view.addSubview(scroll)
+        NSLayoutConstraint.activate([
+            scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scroll.topAnchor.constraint(equalTo: view.topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
-        stack.spacing = 12
+        stack.spacing = 8
         stack.edgeInsets = NSEdgeInsets(top: 18, left: 18, bottom: 18, right: 18)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
+
+        let document = NSView()
+        document.translatesAutoresizingMaskIntoConstraints = false
+        document.addSubview(stack)
+        scroll.documentView = document
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: view.topAnchor),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor),
+            stack.leadingAnchor.constraint(equalTo: document.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: document.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: document.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: document.bottomAnchor),
+            document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
         ])
 
         let title = NSTextField(labelWithString: "Sounds")
@@ -58,81 +118,29 @@ final class PanelViewController: NSViewController {
         stack.addArrangedSubview(title)
 
         let subtitle = NSTextField(labelWithString: "Mechanical keyboard feedback")
-        subtitle.font = .systemFont(ofSize: 12, weight: .regular)
-        subtitle.textColor = NSColor(calibratedWhite: 0.35, alpha: 1)
+        subtitle.font = .systemFont(ofSize: 11.5, weight: .regular)
+        subtitle.textColor = NSColor(calibratedWhite: 0.38, alpha: 1)
         stack.addArrangedSubview(subtitle)
-        stack.setCustomSpacing(18, after: subtitle)
+        stack.setCustomSpacing(14, after: subtitle)
 
-        for (name, detail) in [
-            ("Rainy 75 Creamy", "Recorded · 44.1 kHz"),
-            ("Rainy 75 Thocky", "Recorded · 44.1 kHz"),
-            ("Holy Panda", "Recorded · 48 kHz"),
-        ] {
-            stack.addArrangedSubview(packRow(name: name, detail: detail))
+        for group in PackGroup.allCases {
+            let packs = SoundLibrary.shared.packs.filter { $0.group == group }
+            guard !packs.isEmpty else { continue }
+            let header = NSTextField(labelWithString: group.rawValue.uppercased())
+            header.font = .systemFont(ofSize: 10, weight: .semibold)
+            header.textColor = NSColor(calibratedWhite: 0.45, alpha: 1)
+            stack.addArrangedSubview(header)
+            for pack in packs {
+                let row = PackRow(pack: pack, selected: pack.id == Prefs.shared.packID)
+                row.onPick = { id in
+                    SoundLibrary.shared.select(id)
+                    Prefs.shared.packID = id
+                    self.rebuild()
+                }
+                stack.addArrangedSubview(row)
+                row.widthAnchor.constraint(equalToConstant: 344).isActive = true
+            }
+            stack.setCustomSpacing(14, after: stack.arrangedSubviews.last!)
         }
-
-        stack.setCustomSpacing(18, after: stack.arrangedSubviews.last!)
-
-        let volume = GlassCapsule()
-        volume.translatesAutoresizingMaskIntoConstraints = false
-        volume.heightAnchor.constraint(equalToConstant: 52).isActive = true
-        volume.widthAnchor.constraint(equalToConstant: 344).isActive = true
-        let slider = NSSlider(value: 0.7, minValue: 0, maxValue: 1, target: nil, action: nil)
-        slider.translatesAutoresizingMaskIntoConstraints = false
-        volume.addSubview(slider)
-        NSLayoutConstraint.activate([
-            slider.leadingAnchor.constraint(equalTo: volume.leadingAnchor, constant: 14),
-            slider.trailingAnchor.constraint(equalTo: volume.trailingAnchor, constant: -14),
-            slider.centerYAnchor.constraint(equalTo: volume.centerYAnchor),
-        ])
-        stack.addArrangedSubview(volume)
-
-        let silence = GlassCapsule()
-        silence.translatesAutoresizingMaskIntoConstraints = false
-        silence.heightAnchor.constraint(equalToConstant: 52).isActive = true
-        silence.widthAnchor.constraint(equalToConstant: 344).isActive = true
-        let label = NSTextField(labelWithString: "Silence in calls and passwords")
-        label.font = .systemFont(ofSize: 13, weight: .medium)
-        label.textColor = NSColor(calibratedWhite: 0.15, alpha: 1)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        let toggle = NSSwitch()
-        toggle.translatesAutoresizingMaskIntoConstraints = false
-        toggle.state = .on
-        silence.addSubview(label)
-        silence.addSubview(toggle)
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: silence.leadingAnchor, constant: 14),
-            label.centerYAnchor.constraint(equalTo: silence.centerYAnchor),
-            toggle.trailingAnchor.constraint(equalTo: silence.trailingAnchor, constant: -14),
-            toggle.centerYAnchor.constraint(equalTo: silence.centerYAnchor),
-        ])
-        stack.addArrangedSubview(silence)
-    }
-
-    private func packRow(name: String, detail: String) -> GlassCapsule {
-        let capsule = GlassCapsule()
-        capsule.translatesAutoresizingMaskIntoConstraints = false
-        capsule.heightAnchor.constraint(equalToConstant: 58).isActive = true
-        capsule.widthAnchor.constraint(equalToConstant: 344).isActive = true
-
-        let title = NSTextField(labelWithString: name)
-        title.font = .systemFont(ofSize: 14, weight: .semibold)
-        title.textColor = NSColor(calibratedWhite: 0.10, alpha: 1)
-        title.translatesAutoresizingMaskIntoConstraints = false
-
-        let detailLabel = NSTextField(labelWithString: detail)
-        detailLabel.font = .systemFont(ofSize: 11, weight: .regular)
-        detailLabel.textColor = NSColor(calibratedWhite: 0.40, alpha: 1)
-        detailLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        capsule.addSubview(title)
-        capsule.addSubview(detailLabel)
-        NSLayoutConstraint.activate([
-            title.leadingAnchor.constraint(equalTo: capsule.leadingAnchor, constant: 16),
-            title.topAnchor.constraint(equalTo: capsule.topAnchor, constant: 11),
-            detailLabel.leadingAnchor.constraint(equalTo: title.leadingAnchor),
-            detailLabel.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
-        ])
-        return capsule
     }
 }
