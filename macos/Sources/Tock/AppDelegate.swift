@@ -4,6 +4,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var panel: PanelWindow!
     private var monitor: KeyMonitor?
+    private let silence = SilenceWatcher()
     private let services = AppServices.shared
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -16,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let monitor = KeyMonitor(director: services.director)
         _ = monitor.start()
         self.monitor = monitor
+        silence.start()
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
