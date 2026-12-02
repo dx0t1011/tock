@@ -1,0 +1,64 @@
+name: Native macOS app
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  native-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            artifact: tock-macos-native-arm64
+            suffix: arm64
+          - arch: x86_64
+            artifact: tock-macos-native-x64
+            suffix: x64
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the AppKit app
+        working-directory: macos
+        env:
+          TOCK_ARCH: ${{ matrix.arch }}
+        run: ./build.sh
+      - name: Package
+        working-directory: macos/build
+        run: ditto -c -k --keepParent Tock.app "Tock-${{ matrix.suffix }}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: macos/build/Tock-${{ matrix.suffix }}.zip
+          if-no-files-found: error
+
+  upload:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: native-macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tock-macos-native-*
+          path: assets
+          merge-multiple: true
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          for attempt in $(seq 1 20); do
+            gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 && break
+            sleep 15
+          done
+          gh release upload "$TAG" assets/*.zip --repo "$REPO" --clobber
