@@ -11,7 +11,7 @@ TARGETS = {
     "x86_64-apple-darwin": "macos-x64",
     "x86_64-pc-windows-msvc": "windows-x64",
 }
-NOTICES = [Path("LICENSE"), Path("CREDITS.md"), Path("packs/LICENSE-kbsim.txt")]
+NOTICES = [Path("LICENSE"), Path("CREDITS.md")]
 
 
 def package(target, build):
