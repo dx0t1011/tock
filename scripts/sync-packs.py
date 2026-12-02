@@ -9,9 +9,11 @@ Rust для macOS и Windows. Один каталог — обе платфор�
 """
 from __future__ import annotations
 
+import array
 import hashlib
 import json
 import shutil
+import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -123,10 +125,73 @@ def build_manifest(family: str, variant: Path, variant_name: str) -> tuple[dict,
     return manifest, files
 
 
+def trim_lead(path: Path, threshold: int = 80, preroll_ms: float = 0.2) -> None:
+    """Срезает тишину в начале: иначе звук отстаёт от нажатия."""
+    with wave.open(str(path), "rb") as source:
+        channels = source.getnchannels()
+        rate = source.getframerate()
+        data = array.array("h")
+        data.frombytes(source.readframes(source.getnframes()))
+
+    step = channels
+    peak = max((abs(v) for v in data[::step]), default=0)
+    limit = max(threshold, int(peak * 0.12))
+    start = next((i for i in range(0, len(data), step) if abs(data[i]) > limit), 0)
+    keep = max(0, start - int(rate * preroll_ms / 1000) * step)
+    if keep <= 0:
+        return
+    trimmed = data[keep:]
+    temp = path.with_suffix(".trim.wav")
+    with wave.open(str(temp), "wb") as target:
+        target.setnchannels(channels)
+        target.setsampwidth(2)
+        target.setframerate(rate)
+        target.writeframes(trimmed.tobytes())
+    temp.replace(path)
+
+
+def to_mono(path: Path) -> None:
+    """Обе платформы сводят сэмпл в моно, так что стерео в репозитории — лишний вес."""
+    with wave.open(str(path), "rb") as source:
+        if source.getnchannels() == 1:
+            return
+        rate = source.getframerate()
+        frames = source.readframes(source.getnframes())
+
+    data = array.array("h")
+    data.frombytes(frames)
+    mono = array.array("h", ((data[i] + data[i + 1]) // 2 for i in range(0, len(data), 2)))
+    temp = path.with_suffix(".tmp.wav")
+    with wave.open(str(temp), "wb") as target:
+        target.setnchannels(1)
+        target.setsampwidth(2)
+        target.setframerate(rate)
+        target.writeframes(mono.tobytes())
+    temp.replace(path)
+
+
+def normalize() -> None:
+    """Собирает checksums.json по текущему содержимому packs/ и сводит аудио в моно."""
+    checksums: dict[str, str] = {}
+    before = 0
+    for pack in sorted(p for p in TARGET.iterdir() if p.is_dir()):
+        for sample in sorted((pack / "samples").glob("*.wav")):
+            before += sample.stat().st_size
+            to_mono(sample)
+            trim_lead(sample)
+            checksums[str(sample.relative_to(TARGET))] = hashlib.sha256(sample.read_bytes()).hexdigest()
+        manifest = pack / "manifest.json"
+        checksums[str(manifest.relative_to(TARGET))] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    (TARGET / "checksums.json").write_text(json.dumps(checksums, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    after = sum(p.stat().st_size for p in TARGET.rglob("*.wav"))
+    print(f"нормализация: {len(checksums)} файлов, аудио {before // 1048576} → {after // 1048576} МБ")
+
+
 def main() -> None:
-    families = sorted(p for p in MACOS_PACKS.iterdir() if p.is_dir())
+    families = sorted(p for p in MACOS_PACKS.iterdir() if p.is_dir()) if MACOS_PACKS.is_dir() else []
     if not families:
-        raise SystemExit("нет паков для переноса")
+        normalize()
+        return
 
     # Старые паки уходят: синтезированные и устаревшие записи kbsim.
     for old in TARGET.iterdir():
