@@ -14,10 +14,10 @@ struct RawBank {
 }
 
 enum PackGroup: String, CaseIterable {
-    case recorded = "Настоящие записи"
-    case keyboards = "Клавиатуры"
-    case fun = "Весёлые"
-    case custom = "Свои"
+    case recorded = "Recorded"
+    case keyboards = "Keyboards"
+    case fun = "Fun"
+    case custom = "Custom"
 }
 
 struct PackInfo: Identifiable {
@@ -404,7 +404,7 @@ private func drumsBank() -> RawBank {
 // MARK: - Каталог
 
 enum PackCatalog {
-    static let defaultID = "rainy75"
+    static let defaultID = "cream"
 
     static let builtIn: [PackInfo] = [
         PackInfo(id: "deep", name: "Глубокий", note: "Тяжёлый низкий стук кастомной клавиатуры", group: .keyboards, symbol: "circle.bottomhalf.filled", tint: (0.36, 0.33, 0.62), make: {

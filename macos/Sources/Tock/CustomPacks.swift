@@ -6,18 +6,9 @@ import Foundation
 enum CustomPacks {
     static var root: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let url = base.appendingPathComponent("Klats/Packs", isDirectory: true)
+        let url = base.appendingPathComponent("Tock/Packs", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
-    }
-
-    /// В собранном приложении записи лежат в Resources, при запуске из .build берём их из проекта.
-    private static var bundledFolder: URL? {
-        let candidates = [
-            Bundle.main.resourceURL?.appendingPathComponent("Packs/Rainy 75", isDirectory: true),
-            URL(fileURLWithPath: "Resources/Packs/Rainy 75", isDirectory: true),
-        ]
-        return candidates.compactMap { $0 }.first { !audioFiles(in: $0).isEmpty }
     }
 
     private static let extensions: Set<String> = ["wav", "aif", "aiff", "caf", "mp3", "m4a", "flac"]
@@ -34,17 +25,38 @@ enum CustomPacks {
         return (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any]
     }
 
+    /// Built-in recordings shipped inside the app bundle, in the Rust pack format.
+    private static var bundledRoot: URL? {
+        Bundle.main.resourceURL?.appendingPathComponent("Packs", isDirectory: true)
+    }
+
+    private static func rustManifest(in folder: URL) -> [String: Any]? {
+        guard let raw = try? Data(contentsOf: folder.appendingPathComponent("manifest.json")) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any]
+    }
+
     static func bundled() -> [PackInfo] {
-        guard let folder = bundledFolder else { return [] }
-        return [PackInfo(
-            id: PackCatalog.defaultID,
-            name: "Rainy 75",
-            note: "Живая запись этой клавиатуры, свободная лицензия CC0",
-            group: .recorded,
-            symbol: "cloud.rain.fill",
-            tint: (0.3, 0.42, 0.62),
-            make: { load(folder) }
-        )]
+        guard let root = bundledRoot,
+              let items = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]) else {
+            return []
+        }
+        return items.compactMap { folder -> PackInfo? in
+            guard let manifest = rustManifest(in: folder) else { return nil }
+            let id = manifest["id"] as? String ?? folder.lastPathComponent
+            let name = manifest["name"] as? String ?? folder.lastPathComponent
+            let author = manifest["author"] as? String ?? ""
+            let license = manifest["license"] as? String ?? ""
+            let note = [author, license].filter { !$0.isEmpty }.joined(separator: " · ")
+            return PackInfo(
+                id: id,
+                name: name,
+                note: note.isEmpty ? "Bundled recording" : note,
+                group: .recorded,
+                symbol: "waveform.circle.fill",
+                tint: (0.35, 0.55, 0.75),
+                make: { loadRust(manifest, folder: folder) }
+            )
+        }.sorted { $0.name < $1.name }
     }
 
     static func scan() -> [PackInfo] {
@@ -54,6 +66,18 @@ enum CustomPacks {
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
             .map { folder in
                 let config = mechvibesConfig(in: folder)
+                if config == nil, let manifest = rustManifest(in: folder) {
+                    let name = manifest["name"] as? String ?? folder.lastPathComponent
+                    return PackInfo(
+                        id: "custom:" + folder.lastPathComponent,
+                        name: name,
+                        note: "Bundled format · " + ((manifest["license"] as? String) ?? ""),
+                        group: .recorded,
+                        symbol: "waveform.circle.fill",
+                        tint: (0.35, 0.6, 0.55),
+                        make: { loadRust(manifest, folder: folder) }
+                    )
+                }
                 return PackInfo(
                     id: "custom:" + folder.lastPathComponent,
                     name: folder.lastPathComponent,
@@ -114,6 +138,31 @@ enum CustomPacks {
     static func remove(_ id: String) {
         let name = id.replacingOccurrences(of: "custom:", with: "")
         try? FileManager.default.trashItem(at: root.appendingPathComponent(name, isDirectory: true), resultingItemURL: nil)
+    }
+
+    private static func loadRust(_ manifest: [String: Any], folder: URL) -> RawBank {
+        let keys = manifest["keys"] as? [String: [String]] ?? [:]
+        func clips(_ name: String) -> [[Float]] {
+            (keys[name] ?? []).compactMap { readClip(folder.appendingPathComponent($0)) }
+        }
+        let regular = clips("down.regular")
+        let extra = clips("down.modifier") + clips("down.function")
+        let space = clips("down.space")
+        let enter = clips("down.enter")
+        let delete = clips("down.backspace")
+        let releases = clips("up.regular")
+        let all = regular + extra
+        let fallback = all.first ?? [0, 0]
+        var rng = RNG(seed: 400)
+        return RawBank(
+            keys: all.isEmpty ? [fallback] : all,
+            release: releases,
+            space: space.first ?? fallback,
+            enter: enter.first ?? fallback,
+            delete: delete.first ?? fallback,
+            click: softTick(&rng),
+            pitchSpread: 0.025
+        )
     }
 
     private static func load(_ folder: URL) -> RawBank {
