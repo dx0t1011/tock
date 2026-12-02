@@ -25,8 +25,20 @@ enum CustomPacks {
         return hasPacks(local) ? local : nil
     }
 
+    /// Общий каталог записей: packs/ в репозитории, он же уходит в бандл.
+    private static var packedRoot: URL? {
+        if let bundle = Bundle.main.resourceURL?.appendingPathComponent("Packs"), hasPacks(bundle) {
+            return bundle
+        }
+        for candidate in ["../../packs", "../packs", "packs"] {
+            let url = URL(fileURLWithPath: candidate)
+            if hasPacks(url) { return url }
+        }
+        return nil
+    }
+
     private static var bundledRoots: [URL] {
-        [root(folder: "Packs")].compactMap { $0 }
+        [packedRoot].compactMap { $0 }
     }
 
     private static var localRoots: [URL] {
@@ -60,38 +72,34 @@ enum CustomPacks {
         return String(allowed).split(separator: "-").joined(separator: "")
     }
 
-    /// Встроенные записи: папка клавиатуры, внутри — либо файлы, либо папки-варианты.
-    /// Одна и та же клавиатура может лежать в публичном и локальном корне: варианты сливаются.
+    /// Встроенные записи: каталог packs/ с манифестами плюс локальные папки.
+    /// Варианты одной клавиатуры сливаются в одну семью.
     static func bundled() -> [PackInfo] {
-        var folders: [String: [URL]] = [:]
-        for root in bundledRoots + localRoots {
+        var families: [String: [PackInfo]] = [:]
+
+        // 1. Общий каталог: один пак = один вариант записи.
+        if let root = packedRoot {
             let items = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
             for item in items where isFolder(item) {
-                folders[item.lastPathComponent, default: []].append(item)
+                guard let pack = manifestPack(in: item) else { continue }
+                let name = pack.family.isEmpty ? pack.name : pack.family
+                families[name, default: []].append(pack)
             }
         }
 
-        func familyRank(_ name: String) -> (Int, String) {
-            (preferredFamilies.firstIndex(of: name) ?? preferredFamilies.count, name)
-        }
-        func variantRank(_ name: String?) -> (Int, String) {
-            let title = name ?? ""
-            return (preferredVariants.firstIndex(of: title) ?? preferredVariants.count, title)
-        }
-
-        var packs: [PackInfo] = []
-        for name in folders.keys.sorted(by: { familyRank($0) < familyRank($1) }) {
-            let familyID = slug(name)
-            var variants: [PackInfo] = []
-
-            for family in folders[name] ?? [] {
-                let subfolders = ((try? FileManager.default.contentsOfDirectory(at: family, includingPropertiesForKeys: [.isDirectoryKey])) ?? [])
+        // 2. Локальные паки: папка клавиатуры, внутри — папки-варианты.
+        for root in localRoots {
+            let items = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+            for family in items where isFolder(family) {
+                let name = family.lastPathComponent
+                let familyID = slug(name)
+                let variants = ((try? FileManager.default.contentsOfDirectory(at: family, includingPropertiesForKeys: [.isDirectoryKey])) ?? [])
                     .filter { isFolder($0) && !audioFiles(in: $0).isEmpty }
                     .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
-                if subfolders.isEmpty {
+                if variants.isEmpty {
                     guard !audioFiles(in: family).isEmpty else { continue }
-                    variants.append(PackInfo(
+                    families[name, default: []].append(PackInfo(
                         id: familyID,
                         name: name,
                         note: credit(folder: family, count: audioFiles(in: family).count),
@@ -102,9 +110,9 @@ enum CustomPacks {
                         family: name
                     ))
                 } else {
-                    for variant in subfolders {
+                    for variant in variants {
                         let variantName = variant.lastPathComponent
-                        variants.append(PackInfo(
+                        families[name, default: []].append(PackInfo(
                             id: familyID + "." + slug(variantName),
                             name: variantName,
                             note: credit(folder: variant, count: audioFiles(in: variant).count),
@@ -118,16 +126,84 @@ enum CustomPacks {
                     }
                 }
             }
+        }
 
-            guard !variants.isEmpty else { continue }
-            // Единственный вариант показывает имя клавиатуры целиком.
+        func familyRank(_ name: String) -> (Int, String) {
+            (preferredFamilies.firstIndex(of: name) ?? preferredFamilies.count, name)
+        }
+        func variantRank(_ name: String?) -> (Int, String) {
+            let title = name ?? ""
+            return (preferredVariants.firstIndex(of: title) ?? preferredVariants.count, title)
+        }
+
+        var packs: [PackInfo] = []
+        for name in families.keys.sorted(by: { familyRank($0) < familyRank($1) }) {
+            let variants = (families[name] ?? []).sorted { variantRank($0.variant) < variantRank($1.variant) }
             if variants.count == 1, let only = variants.first, only.variant == nil {
                 packs.append(only)
             } else {
-                packs.append(contentsOf: variants.sorted { variantRank($0.variant) < variantRank($1.variant) })
+                packs.append(contentsOf: variants)
             }
         }
         return packs
+    }
+
+    /// Пак из общего каталога: manifest.json с категориями клавиш.
+    private static func manifestPack(in folder: URL) -> PackInfo? {
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent("manifest.json")),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let keys = json["keys"] as? [String: [String]],
+              !(keys["down.regular"] ?? []).isEmpty else { return nil }
+
+        let id = json["id"] as? String ?? folder.lastPathComponent
+        let name = json["name"] as? String ?? id
+        let family = json["family"] as? String ?? name
+        let variant = json["variant"] as? String
+        var parts: [String] = []
+        if let author = json["author"] as? String, !author.isEmpty, author != "unknown" {
+            parts.append("Автор: \(author)")
+        }
+        if let license = json["license"] as? String, !license.isEmpty {
+            parts.append(license)
+        }
+
+        return PackInfo(
+            id: id,
+            name: name,
+            note: parts.isEmpty ? "Живая запись" : parts.joined(separator: " · "),
+            group: .recorded,
+            symbol: "keyboard.fill",
+            tint: (0.45, 0.42, 0.58),
+            make: { loadManifest(folder, keys: keys) },
+            family: family,
+            variant: variant
+        )
+    }
+
+    private static func loadManifest(_ folder: URL, keys: [String: [String]]) -> RawBank {
+        func sample(_ category: String) -> [[Float]] {
+            (keys["down." + category] ?? keys["down.regular"] ?? []).compactMap { name in
+                decode(folder.appendingPathComponent(name), maxSeconds: 3).map(prepared)
+            }
+        }
+        let regular = sample("regular")
+        let space = sample("space")
+        let enter = sample("enter")
+        let backspace = sample("backspace")
+        let release = (keys["up.regular"] ?? []).compactMap { name in
+            decode(folder.appendingPathComponent(name), maxSeconds: 3).map(prepared)
+        }
+        var rng = RNG(seed: 600)
+        let fallback = regular.first ?? [0, 0]
+        return RawBank(
+            keys: regular.isEmpty ? [fallback] : regular,
+            release: release,
+            space: space.first ?? fallback,
+            enter: enter.first ?? fallback,
+            delete: backspace.first ?? fallback,
+            click: softTick(&rng),
+            pitchSpread: 0.025
+        )
     }
 
     /// Первыми идут клавиатура пользователя и привычные варианты её записи.

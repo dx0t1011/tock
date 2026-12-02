@@ -97,7 +97,9 @@ impl Source {
             let category = format!("{direction}.{}", GROUPS[i % 6]);
             let fallback = format!("{direction}.regular");
             if let Some(paths) = m.keys.get(&category).or_else(|| m.keys.get(&fallback)) {
-                if paths.len() > 64 {
+                // Записи на каждую клавишу: 100 сэмплов по ~130 мс — это ~13 с звука,
+                // лимит по декодированным кадрам ниже всё равно сработает раньше.
+                if paths.len() > 160 {
                     return Err("Too many variations".into());
                 }
                 for path in paths {

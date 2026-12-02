@@ -12,9 +12,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Tock"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
-# Паки клавиатур
-if [ -d Resources/Packs ]; then
-  cp -R Resources/Packs "$APP/Contents/Resources/Packs"
+# Общий каталог записей: packs/ в корне репозитория
+if [ -d ../packs ]; then
+  cp -R ../packs "$APP/Contents/Resources/Packs"
 fi
 
 # Локальные паки (личные лицензии) — тоже только локальная сборка

@@ -1,0 +1,23 @@
+{
+  "id": "aulaf75-stock",
+  "name": "Aula F75 Stock",
+  "family": "Aula F75",
+  "variant": "Stock",
+  "author": "alex Ortiz",
+  "license": "MIT",
+  "source": "https://mechvibes.com/sound-packs/aula-f75",
+  "keys": {
+    "down.regular": [
+      "samples/key-000.wav",
+      "samples/key-001.wav",
+      "samples/key-002.wav",
+      "samples/key-003.wav"
+    ],
+    "down.space": [
+      "samples/key-005.wav"
+    ],
+    "down.modifier": [
+      "samples/key-004.wav"
+    ]
+  }
+}

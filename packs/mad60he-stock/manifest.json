@@ -1,0 +1,81 @@
+{
+  "id": "mad60he-stock",
+  "name": "MAD60 HE Stock",
+  "family": "MAD60 HE",
+  "variant": "Stock",
+  "author": "xevly",
+  "license": "CC BY 4.0",
+  "source": "https://mechvibes.com/sound-packs/mad60-he",
+  "keys": {
+    "down.regular": [
+      "samples/key-001.wav",
+      "samples/key-002.wav",
+      "samples/key-003.wav",
+      "samples/key-004.wav",
+      "samples/key-005.wav",
+      "samples/key-006.wav",
+      "samples/key-007.wav",
+      "samples/key-008.wav",
+      "samples/key-009.wav",
+      "samples/key-010.wav",
+      "samples/key-011.wav",
+      "samples/key-012.wav",
+      "samples/key-015.wav",
+      "samples/key-016.wav",
+      "samples/key-017.wav",
+      "samples/key-018.wav",
+      "samples/key-019.wav",
+      "samples/key-020.wav",
+      "samples/key-021.wav",
+      "samples/key-022.wav",
+      "samples/key-023.wav",
+      "samples/key-024.wav",
+      "samples/key-025.wav",
+      "samples/key-026.wav",
+      "samples/key-027.wav",
+      "samples/key-029.wav",
+      "samples/key-030.wav",
+      "samples/key-031.wav",
+      "samples/key-032.wav",
+      "samples/key-033.wav",
+      "samples/key-034.wav",
+      "samples/key-035.wav",
+      "samples/key-036.wav",
+      "samples/key-037.wav",
+      "samples/key-038.wav",
+      "samples/key-039.wav",
+      "samples/key-042.wav",
+      "samples/key-043.wav",
+      "samples/key-044.wav",
+      "samples/key-045.wav",
+      "samples/key-046.wav",
+      "samples/key-047.wav",
+      "samples/key-048.wav",
+      "samples/key-049.wav",
+      "samples/key-050.wav",
+      "samples/key-051.wav"
+    ],
+    "down.space": [
+      "samples/key-056.wav"
+    ],
+    "down.enter": [
+      "samples/key-040.wav"
+    ],
+    "down.backspace": [
+      "samples/key-013.wav"
+    ],
+    "down.modifier": [
+      "samples/key-000.wav",
+      "samples/key-014.wav",
+      "samples/key-028.wav",
+      "samples/key-041.wav",
+      "samples/key-052.wav",
+      "samples/key-053.wav",
+      "samples/key-054.wav",
+      "samples/key-055.wav",
+      "samples/key-057.wav",
+      "samples/key-058.wav",
+      "samples/key-059.wav"
+    ]
+  }
+}

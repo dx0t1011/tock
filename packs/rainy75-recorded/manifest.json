@@ -1,0 +1,36 @@
+{
+  "id": "rainy75-recorded",
+  "name": "Rainy 75 Recorded",
+  "family": "Rainy 75",
+  "variant": "Recorded",
+  "author": "Techrul",
+  "license": "Creative Commons 0 (общественное достояние).",
+  "source": "\"Typing on a rainy 75\" by Techrul",
+  "keys": {
+    "down.regular": [
+      "samples/key01.wav",
+      "samples/key02.wav",
+      "samples/key03.wav",
+      "samples/key04.wav",
+      "samples/key05.wav",
+      "samples/key06.wav",
+      "samples/key07.wav",
+      "samples/key08.wav",
+      "samples/key09.wav",
+      "samples/key10.wav",
+      "samples/key11.wav",
+      "samples/key12.wav",
+      "samples/key13.wav",
+      "samples/key14.wav"
+    ],
+    "down.space": [
+      "samples/space.wav"
+    ],
+    "down.enter": [
+      "samples/enter.wav"
+    ],
+    "down.backspace": [
+      "samples/delete.wav"
+    ]
+  }
+}

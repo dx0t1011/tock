@@ -1,0 +1,53 @@
+{
+  "id": "novelkeyscream-original",
+  "name": "NovelKeys Cream Original",
+  "family": "NovelKeys Cream",
+  "variant": "Original",
+  "author": "unknown",
+  "license": "MIT",
+  "source": "https://github.com/halitsever/keycream/tree/main/Resources/SoundPacks/NovelKeys-cream",
+  "keys": {
+    "down.regular": [
+      "samples/key-021.wav",
+      "samples/key-030.wav",
+      "samples/key-008.wav",
+      "samples/key-022.wav",
+      "samples/key-026.wav",
+      "samples/key-032.wav",
+      "samples/key-028.wav",
+      "samples/key-013.wav",
+      "samples/key-019.wav",
+      "samples/key-020.wav",
+      "samples/key-000.wav",
+      "samples/key-001.wav",
+      "samples/key-027.wav",
+      "samples/key-002.wav",
+      "samples/key-023.wav",
+      "samples/key-007.wav",
+      "samples/key-010.wav",
+      "samples/key-011.wav",
+      "samples/key-012.wav",
+      "samples/key-014.wav",
+      "samples/key-015.wav",
+      "samples/key-016.wav",
+      "samples/key-024.wav",
+      "samples/key-033.wav",
+      "samples/key-031.wav",
+      "samples/key-005.wav",
+      "samples/key-029.wav",
+      "samples/key-003.wav",
+      "samples/key-018.wav",
+      "samples/key-017.wav",
+      "samples/key-006.wav"
+    ],
+    "down.space": [
+      "samples/key-025.wav"
+    ],
+    "down.enter": [
+      "samples/key-009.wav"
+    ],
+    "down.backspace": [
+      "samples/key-004.wav"
+    ]
+  }
+}
