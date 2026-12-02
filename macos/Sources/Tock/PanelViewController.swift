@@ -1,6 +1,10 @@
 import AppKit
 
 /// Rounded translucent capsule used across the panel.
+final class FlippedView: NSView {
+    override var isFlipped: Bool { true }
+}
+
 class GlassCapsule: NSView {
     init(radius: CGFloat = 16) {
         super.init(frame: .zero)
@@ -100,7 +104,7 @@ final class PanelViewController: NSViewController {
         stack.edgeInsets = NSEdgeInsets(top: 18, left: 18, bottom: 18, right: 18)
         stack.translatesAutoresizingMaskIntoConstraints = false
 
-        let document = NSView()
+        let document = FlippedView()
         document.translatesAutoresizingMaskIntoConstraints = false
         document.addSubview(stack)
         scroll.documentView = document
