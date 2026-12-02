@@ -2,9 +2,15 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-swift build -c release
+# TOCK_ARCH=arm64|x86_64 собирает под конкретную архитектуру (нужно в CI).
+ARCH_ARGS=()
+if [ -n "${TOCK_ARCH:-}" ]; then
+  ARCH_ARGS=(--arch "$TOCK_ARCH")
+fi
 
-BIN=.build/release/Tock
+swift build -c release ${ARCH_ARGS[@]+"${ARCH_ARGS[@]}"}
+
+BIN=$(swift build -c release ${ARCH_ARGS[@]+"${ARCH_ARGS[@]}"} --show-bin-path)/Tock
 APP=build/Tock.app
 
 rm -rf "$APP"
