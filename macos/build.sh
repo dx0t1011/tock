@@ -1,29 +1,29 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+
 swift build -c release
-APP="Tock.app"
+
+BIN=.build/release/Tock
+APP=build/Tock.app
+
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/Tock "$APP/Contents/MacOS/Tock"
-cp -R ../packs "$APP/Contents/Resources/Packs"
-cat > "$APP/Contents/Info.plist" <<'PLIST'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleName</key><string>Tock</string>
-  <key>CFBundleDisplayName</key><string>Tock</string>
-  <key>CFBundleIdentifier</key><string>io.github.dx0t1011.tock</string>
-  <key>CFBundleExecutable</key><string>Tock</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.2.0</string>
-  <key>CFBundleVersion</key><string>0.2.0</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
-  <key>LSUIElement</key><true/>
-  <key>NSHighResolutionCapable</key><true/>
-</dict>
-</plist>
-PLIST
-codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
+cp "$BIN" "$APP/Contents/MacOS/Tock"
+cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp -R Resources/Packs "$APP/Contents/Resources/Packs"
+cp -R Resources/Mascot "$APP/Contents/Resources/Mascot"
+if [ -f "/Users/mishkaskill2007/Desktop/Klats/build/Klats.app/Contents/Resources/AppIcon.icns" ]; then
+  cp "/Users/mishkaskill2007/Desktop/Klats/build/Klats.app/Contents/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+fi
+
+codesign --force --sign - --identifier io.github.dx0t1011.tock \
+  -r='designated => identifier "io.github.dx0t1011.tock"' "$APP"
 echo "built $PWD/$APP"
+
+if [[ "${1:-}" == "--install" ]]; then
+  pkill -x Tock || true
+  rm -rf /Applications/Tock.app
+  cp -R "$APP" /Applications/Tock.app
+  echo "installed /Applications/Tock.app"
+fi

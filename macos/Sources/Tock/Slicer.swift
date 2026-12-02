@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 
 /// Режет сплошную запись печати на отдельные нажатия и складывает их файлами для пака.
-/// Запускается вручную: Klats --slice запись.mp3 папка
+/// Запускается вручную: Tock --slice запись.mp3 папка
 enum Slicer {
     private struct Stroke {
         var start: Int

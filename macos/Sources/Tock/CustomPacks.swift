@@ -11,6 +11,15 @@ enum CustomPacks {
         return url
     }
 
+    /// В собранном приложении записи лежат в Resources, при запуске из .build берём их из проекта.
+    private static var bundledFolder: URL? {
+        let candidates = [
+            Bundle.main.resourceURL?.appendingPathComponent("Packs/Rainy 75", isDirectory: true),
+            URL(fileURLWithPath: "Resources/Packs/Rainy 75", isDirectory: true),
+        ]
+        return candidates.compactMap { $0 }.first { !audioFiles(in: $0).isEmpty }
+    }
+
     private static let extensions: Set<String> = ["wav", "aif", "aiff", "caf", "mp3", "m4a", "flac"]
 
     private static func audioFiles(in folder: URL) -> [URL] {
@@ -25,67 +34,17 @@ enum CustomPacks {
         return (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any]
     }
 
-    /// Built-in recordings shipped inside the app bundle, in the Rust pack format.
-    private static var bundledRoot: URL? {
-        Bundle.main.resourceURL?.appendingPathComponent("Packs", isDirectory: true)
-    }
-
-    private static func rustManifest(in folder: URL) -> [String: Any]? {
-        guard let raw = try? Data(contentsOf: folder.appendingPathComponent("manifest.json")) else { return nil }
-        return (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any]
-    }
-
     static func bundled() -> [PackInfo] {
-        guard let root = bundledRoot,
-              let items = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]) else {
-            return []
-        }
-        var result = items.compactMap { folder -> PackInfo? in
-            if let manifest = rustManifest(in: folder) {
-                let id = manifest["id"] as? String ?? folder.lastPathComponent
-                let name = manifest["name"] as? String ?? folder.lastPathComponent
-                let author = manifest["author"] as? String ?? ""
-                let license = manifest["license"] as? String ?? ""
-                let note = [author, license].filter { !$0.isEmpty }.joined(separator: " · ")
-                return PackInfo(
-                    id: id,
-                    name: name,
-                    note: note.isEmpty ? "Bundled recording" : note,
-                    group: .recorded,
-                    symbol: "waveform.circle.fill",
-                    tint: (0.35, 0.55, 0.75),
-                    make: { loadRust(manifest, folder: folder) }
-                )
-            }
-            let config = mechvibesConfig(in: folder)
-            guard config != nil || !audioFiles(in: folder).isEmpty else { return nil }
-            let author = config?["author"] as? String ?? ""
-            let displayNames = [
-                "rainy75": "Rainy 75",
-                "rainy75-clacky": "Rainy 75 Clacky",
-                "rainy75-creamy": "Rainy 75 Creamy",
-                "rainy75-thocky": "Rainy 75 Thocky",
-            ]
-            let name = displayNames[folder.lastPathComponent]
-                ?? (config?["name"] as? String)
-                ?? folder.lastPathComponent.replacingOccurrences(of: "-", with: " ")
-            return PackInfo(
-                id: folder.lastPathComponent,
-                name: name,
-                note: author.isEmpty ? "Recorded keyboard" : "Recorded · " + author,
-                group: .recorded,
-                symbol: "keyboard.fill",
-                tint: (0.4, 0.5, 0.8),
-                make: { load(folder) }
-            )
-        }
-        if let topre = PackCatalog.builtIn.first(where: { $0.id == "deep" }) {
-            result.append(PackInfo(
-                id: "topre", name: "Topre (synthesized)", note: "Synthesized · round dome",
-                group: .recorded, symbol: "keyboard.fill", tint: topre.tint, make: topre.make
-            ))
-        }
-        return result.sorted { $0.name < $1.name }
+        guard let folder = bundledFolder else { return [] }
+        return [PackInfo(
+            id: PackCatalog.defaultID,
+            name: "Rainy 75",
+            note: "Живая запись этой клавиатуры, свободная лицензия CC0",
+            group: .recorded,
+            symbol: "cloud.rain.fill",
+            tint: (0.3, 0.42, 0.62),
+            make: { load(folder) }
+        )]
     }
 
     static func scan() -> [PackInfo] {
@@ -95,18 +54,6 @@ enum CustomPacks {
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
             .map { folder in
                 let config = mechvibesConfig(in: folder)
-                if config == nil, let manifest = rustManifest(in: folder) {
-                    let name = manifest["name"] as? String ?? folder.lastPathComponent
-                    return PackInfo(
-                        id: "custom:" + folder.lastPathComponent,
-                        name: name,
-                        note: "Bundled format · " + ((manifest["license"] as? String) ?? ""),
-                        group: .recorded,
-                        symbol: "waveform.circle.fill",
-                        tint: (0.35, 0.6, 0.55),
-                        make: { loadRust(manifest, folder: folder) }
-                    )
-                }
                 return PackInfo(
                     id: "custom:" + folder.lastPathComponent,
                     name: folder.lastPathComponent,
@@ -159,7 +106,7 @@ enum CustomPacks {
             try FileManager.default.copyItem(at: source, to: target)
             return "custom:" + target.lastPathComponent
         } catch {
-            NSLog("Klats: пак не скопирован: \(error)")
+            NSLog("Tock: пак не скопирован: \(error)")
             return nil
         }
     }
@@ -167,31 +114,6 @@ enum CustomPacks {
     static func remove(_ id: String) {
         let name = id.replacingOccurrences(of: "custom:", with: "")
         try? FileManager.default.trashItem(at: root.appendingPathComponent(name, isDirectory: true), resultingItemURL: nil)
-    }
-
-    private static func loadRust(_ manifest: [String: Any], folder: URL) -> RawBank {
-        let keys = manifest["keys"] as? [String: [String]] ?? [:]
-        func clips(_ name: String) -> [[Float]] {
-            (keys[name] ?? []).compactMap { readClip(folder.appendingPathComponent($0)) }
-        }
-        let regular = clips("down.regular")
-        let extra = clips("down.modifier") + clips("down.function")
-        let space = clips("down.space")
-        let enter = clips("down.enter")
-        let delete = clips("down.backspace")
-        let releases = clips("up.regular")
-        let all = regular + extra
-        let fallback = all.first ?? [0, 0]
-        var rng = RNG(seed: 400)
-        return RawBank(
-            keys: all.isEmpty ? [fallback] : all,
-            release: releases,
-            space: space.first ?? fallback,
-            enter: enter.first ?? fallback,
-            delete: delete.first ?? fallback,
-            click: softTick(&rng),
-            pitchSpread: 0.025
-        )
     }
 
     private static func load(_ folder: URL) -> RawBank {

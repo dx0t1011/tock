@@ -4,7 +4,7 @@ import Foundation
 final class SoundLibrary: ObservableObject {
     static let shared = SoundLibrary()
 
-    @Published private(set) var packs: [PackInfo] = CustomPacks.bundled() + CustomPacks.scan()
+    @Published private(set) var packs: [PackInfo] = CustomPacks.bundled() + PackCatalog.builtIn
 
     private let lock = NSLock()
     private var bank: Bank?

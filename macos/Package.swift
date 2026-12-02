@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Tock",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(name: "Tock", path: "Sources/Tock")
     ]

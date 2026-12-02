@@ -69,7 +69,7 @@ final class Prefs: ObservableObject {
                     try SMAppService.mainApp.unregister()
                 }
             } catch {
-                NSLog("Klats: автозапуск не изменён: \(error)")
+                NSLog("Tock: автозапуск не изменён: \(error)")
                 launchAtLogin = SMAppService.mainApp.status == .enabled
             }
         }

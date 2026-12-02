@@ -242,7 +242,7 @@ final class AudioOut {
                 try engine.start()
                 isRunning = true
             } catch {
-                NSLog("Klats: не удалось запустить звук: \(error)")
+                NSLog("Tock: не удалось запустить звук: \(error)")
             }
         }
     }
