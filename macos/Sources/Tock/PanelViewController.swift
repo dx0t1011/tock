@@ -92,6 +92,10 @@ final class PanelViewController: NSViewController {
         rebuild()
     }
 
+    @objc private func closePanel() {
+        view.window?.orderOut(nil)
+    }
+
     @objc private func pickTab() {
         selected = tabs.selectedSegment
         rebuild()
@@ -118,6 +122,13 @@ final class PanelViewController: NSViewController {
         tabs.segmentStyle = .rounded
         tabs.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tabs)
+
+        let close = NSButton(title: "✕", target: self, action: #selector(closePanel))
+        close.isBordered = false
+        close.font = .systemFont(ofSize: 13, weight: .medium)
+        close.contentTintColor = NSColor(calibratedWhite: 0.35, alpha: 1)
+        close.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(close)
 
         let scroll = NSScrollView()
         scroll.translatesAutoresizingMaskIntoConstraints = false
@@ -152,6 +163,8 @@ final class PanelViewController: NSViewController {
             stack.topAnchor.constraint(equalTo: document.topAnchor),
             stack.bottomAnchor.constraint(equalTo: document.bottomAnchor),
             document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
+            close.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            close.centerYAnchor.constraint(equalTo: header.centerYAnchor),
         ])
 
         switch selected {

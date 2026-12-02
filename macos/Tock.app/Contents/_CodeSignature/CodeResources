@@ -84,106 +84,6 @@
 		<data>
 		DNMRPZ/ndakyJaQRdduohi06hWQ=
 		</data>
-		<key>Resources/Packs/felt/down/backspace-0.wav</key>
-		<data>
-		pM3ZI5cV8MpLrC05A2MkhSUpPOE=
-		</data>
-		<key>Resources/Packs/felt/down/backspace-1.wav</key>
-		<data>
-		Hz30+X/bxuU5hEaoG1wQaslmDuA=
-		</data>
-		<key>Resources/Packs/felt/down/enter-0.wav</key>
-		<data>
-		iN9yxFPGFWVhrEFaHp6cVbalmBQ=
-		</data>
-		<key>Resources/Packs/felt/down/enter-1.wav</key>
-		<data>
-		H4tikTkO/rRxihMkyfHw9tW/a/Y=
-		</data>
-		<key>Resources/Packs/felt/down/function-0.wav</key>
-		<data>
-		T1EOTblGVpV5QprOGN7JBoCURhw=
-		</data>
-		<key>Resources/Packs/felt/down/function-1.wav</key>
-		<data>
-		22orJRLjc6dgB4LLHaHellhnzog=
-		</data>
-		<key>Resources/Packs/felt/down/modifier-0.wav</key>
-		<data>
-		wbjanGhpRCY/m+NPvcxDwiTJTOo=
-		</data>
-		<key>Resources/Packs/felt/down/modifier-1.wav</key>
-		<data>
-		/2g1dd8seIy7zYdFP9S5A7HMAiA=
-		</data>
-		<key>Resources/Packs/felt/down/regular-0.wav</key>
-		<data>
-		55UGujo/gK+UBwGYTDco9Bg+fvA=
-		</data>
-		<key>Resources/Packs/felt/down/regular-1.wav</key>
-		<data>
-		hqtmJuAz98fQhN8I1cpW/+OiGtU=
-		</data>
-		<key>Resources/Packs/felt/down/space-0.wav</key>
-		<data>
-		hxxXcJmcl/07Hf6SI+b06kdPcx8=
-		</data>
-		<key>Resources/Packs/felt/down/space-1.wav</key>
-		<data>
-		18roeTpX1gWejIgS9x250+bu69g=
-		</data>
-		<key>Resources/Packs/felt/manifest.json</key>
-		<data>
-		XPbwFb1c9eo3VCtQWunuqgOz/ao=
-		</data>
-		<key>Resources/Packs/felt/up/backspace-0.wav</key>
-		<data>
-		eVAz2i3pTbDVD748kc3ETg8MebA=
-		</data>
-		<key>Resources/Packs/felt/up/backspace-1.wav</key>
-		<data>
-		oUkvqDJRiF9psQ8NS1FUTfl0aLA=
-		</data>
-		<key>Resources/Packs/felt/up/enter-0.wav</key>
-		<data>
-		HPXZKGkdAheDNaTvsST9xJuxdrA=
-		</data>
-		<key>Resources/Packs/felt/up/enter-1.wav</key>
-		<data>
-		mSy6NQbj4K6tEemzIMo0izmJrNQ=
-		</data>
-		<key>Resources/Packs/felt/up/function-0.wav</key>
-		<data>
-		W38ytVhUAxW5dlCYVrDNmYe6UE4=
-		</data>
-		<key>Resources/Packs/felt/up/function-1.wav</key>
-		<data>
-		JTNtk7ByM3vF6vsjxuojsG89Pyk=
-		</data>
-		<key>Resources/Packs/felt/up/modifier-0.wav</key>
-		<data>
-		mgopbNV6QdEKN/257ruyze/5zwg=
-		</data>
-		<key>Resources/Packs/felt/up/modifier-1.wav</key>
-		<data>
-		OhiaqY9zi23Iw3r2hKTswDqmN/k=
-		</data>
-		<key>Resources/Packs/felt/up/regular-0.wav</key>
-		<data>
-		5vwqkLeoiB9QC3IC8/oA6VZ9XuU=
-		</data>
-		<key>Resources/Packs/felt/up/regular-1.wav</key>
-		<data>
-		suvqhj1leGlrQnd/eLMEBx6ebfU=
-		</data>
-		<key>Resources/Packs/felt/up/space-0.wav</key>
-		<data>
-		jrsxNmkP38q6YXI8eaK171Fq7rM=
-		</data>
-		<key>Resources/Packs/felt/up/space-1.wav</key>
-		<data>
-		+bg5DieTpaIk98hHf7l2yOfHjhs=
-		</data>
 		<key>Resources/Packs/holypanda/down/backspace-1.wav</key>
 		<data>
 		6+TAs1QhnFiIH/3jQ8JwhaZrFZU=
@@ -368,217 +268,113 @@
 		<data>
 		t4xZ+BI+ypWqRispNQvCaMDYEvU=
 		</data>
-		<key>Resources/Packs/spring/down/backspace-0.wav</key>
+		<key>Resources/Packs/rainy75-clacky/LICENSE.txt</key>
 		<data>
-		xOsKlAGuD8iXJuhgsDGjUYJvD1k=
+		ss47L15JQ2/y7u1/dy0rEBRgfUk=
 		</data>
-		<key>Resources/Packs/spring/down/backspace-1.wav</key>
+		<key>Resources/Packs/rainy75-clacky/concatenated_audio.wav</key>
 		<data>
-		Eh5515AhtWY0kA8qqO8iWPZyxgA=
+		OqSEY940j56L54xOkPT5taca/w4=
 		</data>
-		<key>Resources/Packs/spring/down/enter-0.wav</key>
+		<key>Resources/Packs/rainy75-clacky/config.json</key>
 		<data>
-		6ERvSORwnzcuK2d49IaLrFJ4GAI=
+		NuETxmMYhYMRYu2Y/5XJBfAuP5M=
 		</data>
-		<key>Resources/Packs/spring/down/enter-1.wav</key>
+		<key>Resources/Packs/rainy75-creamy/LICENSE.txt</key>
 		<data>
-		x8sLyMrAlBgBuxDIegO+FLlxfQA=
+		h+/wbI34I7Dc2+xZ0fA+pgNoCUA=
 		</data>
-		<key>Resources/Packs/spring/down/function-0.wav</key>
+		<key>Resources/Packs/rainy75-creamy/concatenated_audio.wav</key>
 		<data>
-		rx9mQ1Mt8eT1y7VQFpiSwvJYfuk=
+		hPVPKjI7wJ+j53d9XYHmZavHsUs=
 		</data>
-		<key>Resources/Packs/spring/down/function-1.wav</key>
+		<key>Resources/Packs/rainy75-creamy/config.json</key>
 		<data>
-		p6TOe56Z6nnjTGFZyPOkwfvSIGg=
+		KRf/2z5e1FN4PYtIS052br+csOM=
 		</data>
-		<key>Resources/Packs/spring/down/modifier-0.wav</key>
+		<key>Resources/Packs/rainy75-thocky/LICENSE.txt</key>
 		<data>
-		oOcJIBRWFwhaNFYEvmrb94biDvQ=
+		FyxKI3c1yTviRYpci/2Npe7dhOk=
 		</data>
-		<key>Resources/Packs/spring/down/modifier-1.wav</key>
+		<key>Resources/Packs/rainy75-thocky/concatenated_audio.wav</key>
 		<data>
-		O/iQgKcD9bHIyycO9TZQBPR79m4=
+		YycywM2Ntlr8yk7DANhXX4mK3Yc=
 		</data>
-		<key>Resources/Packs/spring/down/regular-0.wav</key>
+		<key>Resources/Packs/rainy75-thocky/config.json</key>
 		<data>
-		NbLNB7y6zZf5Eqx5eRtdyRde4Pg=
+		70LMmmL0ghppdVvhUuomoJqVnN4=
 		</data>
-		<key>Resources/Packs/spring/down/regular-1.wav</key>
+		<key>Resources/Packs/rainy75/CREDITS.txt</key>
 		<data>
-		A7x9I+zoMsKNZ4e7s/eLA0av60s=
+		yuutK98d88270/YUgHNmzFahUbQ=
 		</data>
-		<key>Resources/Packs/spring/down/space-0.wav</key>
+		<key>Resources/Packs/rainy75/delete.wav</key>
 		<data>
-		U/nmAK3L6kIsIaZEu9K9hPgMLQM=
+		Sr9eHunj7AmhN20EwKuqSg/Z5f0=
 		</data>
-		<key>Resources/Packs/spring/down/space-1.wav</key>
+		<key>Resources/Packs/rainy75/enter.wav</key>
 		<data>
-		7wd/VHpMwhrwWLIsQu1G7iX3S4I=
+		Os5p5AKxaq/X9EE2sXzTDPCCS10=
 		</data>
-		<key>Resources/Packs/spring/manifest.json</key>
+		<key>Resources/Packs/rainy75/key01.wav</key>
 		<data>
-		0GbSSDNIrxZLdxyqtR5Prx1enOk=
+		MKS2JIB/SXebgu2tyB5pKgUY5R0=
 		</data>
-		<key>Resources/Packs/spring/up/backspace-0.wav</key>
+		<key>Resources/Packs/rainy75/key02.wav</key>
 		<data>
-		DwbSYXloBOdD8ApM0Capht2AP3I=
+		bUnVJgJeFyxgN5aRYeH/c4gRosg=
 		</data>
-		<key>Resources/Packs/spring/up/backspace-1.wav</key>
+		<key>Resources/Packs/rainy75/key03.wav</key>
 		<data>
-		qzs4cdvrPVOSk3C703d2GTfciJc=
+		iCWvHhnWC+AcSJvxYJlKlZlfkaU=
 		</data>
-		<key>Resources/Packs/spring/up/enter-0.wav</key>
+		<key>Resources/Packs/rainy75/key04.wav</key>
 		<data>
-		PO+Ic4evZIc5xHcPgZjkc1J1FGI=
+		xS9VJJi40qagJgoJWfEXKeBNXlk=
 		</data>
-		<key>Resources/Packs/spring/up/enter-1.wav</key>
+		<key>Resources/Packs/rainy75/key05.wav</key>
 		<data>
-		PB315Embs2/Hz96SsmfqY3BCONM=
+		WcV3JSJlyzEWt+Qo4w1dJUEXIkM=
 		</data>
-		<key>Resources/Packs/spring/up/function-0.wav</key>
+		<key>Resources/Packs/rainy75/key06.wav</key>
 		<data>
-		T+IvnS3IlJ+iXIpCGqQDnHfPZ/w=
+		lyaOYuQ839r2G9bdvPKYYAY3adI=
 		</data>
-		<key>Resources/Packs/spring/up/function-1.wav</key>
+		<key>Resources/Packs/rainy75/key07.wav</key>
 		<data>
-		I5qUl1yzjXKjezQq51wVbm00FL8=
+		LfJkypJV2WwU+8JM1W82vje18hU=
 		</data>
-		<key>Resources/Packs/spring/up/modifier-0.wav</key>
+		<key>Resources/Packs/rainy75/key08.wav</key>
 		<data>
-		wiKDEun2MHeMiX+uxUscZv7PQ9w=
+		qiVtG0xDTjR+d7te/CTrLfA9saE=
 		</data>
-		<key>Resources/Packs/spring/up/modifier-1.wav</key>
+		<key>Resources/Packs/rainy75/key09.wav</key>
 		<data>
-		DQE7EnNUw7Ts8LyCNujgv/k+bcM=
+		h16B6ZrduOz9/QFtq2JqJ7yJwWA=
 		</data>
-		<key>Resources/Packs/spring/up/regular-0.wav</key>
+		<key>Resources/Packs/rainy75/key10.wav</key>
 		<data>
-		DfYJhgK4omgrF3rECSbvTG12yjs=
+		NqHQCwJzqMRjDQ7LmQnAblcG36Q=
 		</data>
-		<key>Resources/Packs/spring/up/regular-1.wav</key>
+		<key>Resources/Packs/rainy75/key11.wav</key>
 		<data>
-		ypEmMZph4lzT57vUviK/LeTp+zo=
+		i3dkBLfQJmO0QTxXhlo4njgfuKw=
 		</data>
-		<key>Resources/Packs/spring/up/space-0.wav</key>
+		<key>Resources/Packs/rainy75/key12.wav</key>
 		<data>
-		pTqExlOslONUI8DD6YqHAYl6d/I=
+		4t4+4d7svrTcE4kgC5hqvbdrHGk=
 		</data>
-		<key>Resources/Packs/spring/up/space-1.wav</key>
+		<key>Resources/Packs/rainy75/key13.wav</key>
 		<data>
-		Tl4FFHIr3f4FceTirmQb/DTNfjA=
+		RBeAGhtvXcXDMfk4HjvtPqRZJP4=
 		</data>
-		<key>Resources/Packs/studio/down/backspace-0.wav</key>
+		<key>Resources/Packs/rainy75/key14.wav</key>
 		<data>
-		XeWZsXu6zVjjSuf6NoRfwIboJzo=
+		QJTO0MRAiC4aNPk7ObsUz27yih8=
 		</data>
-		<key>Resources/Packs/studio/down/backspace-1.wav</key>
+		<key>Resources/Packs/rainy75/space.wav</key>
 		<data>
-		BGkfn++OZD9liC/ZhU/4gfxjg1I=
-		</data>
-		<key>Resources/Packs/studio/down/enter-0.wav</key>
-		<data>
-		M2+Mj8eLCRJtHGE4ly0wlFFpMpo=
-		</data>
-		<key>Resources/Packs/studio/down/enter-1.wav</key>
-		<data>
-		Qf1p9F7YtbJqnTmwcqwLIXNoZEY=
-		</data>
-		<key>Resources/Packs/studio/down/function-0.wav</key>
-		<data>
-		Bhf9QVsOVXZbV/4F4gsyMkwZI4M=
-		</data>
-		<key>Resources/Packs/studio/down/function-1.wav</key>
-		<data>
-		e5aglZtIkp77vNTlrhSqXMOMbUQ=
-		</data>
-		<key>Resources/Packs/studio/down/modifier-0.wav</key>
-		<data>
-		Z5tP2JrrgX6XMeHcbFR/JNgqNgU=
-		</data>
-		<key>Resources/Packs/studio/down/modifier-1.wav</key>
-		<data>
-		tAo4TM0nYKir67XMteH9E8FdaMU=
-		</data>
-		<key>Resources/Packs/studio/down/regular-0.wav</key>
-		<data>
-		pMHeKbc3HSBDe/XwszdhSdB3iVc=
-		</data>
-		<key>Resources/Packs/studio/down/regular-1.wav</key>
-		<data>
-		SUTDqrM5hP1iQalb8PWumNvLhpI=
-		</data>
-		<key>Resources/Packs/studio/down/space-0.wav</key>
-		<data>
-		vy2JzDzjw4cY6cKeNo53TZzf6lc=
-		</data>
-		<key>Resources/Packs/studio/down/space-1.wav</key>
-		<data>
-		RC/CURagNYebJmI6/H6rbFKwmQY=
-		</data>
-		<key>Resources/Packs/studio/manifest.json</key>
-		<data>
-		nSo85q5qxwwmFMRfJbxucSULK58=
-		</data>
-		<key>Resources/Packs/studio/up/backspace-0.wav</key>
-		<data>
-		BjeMR898hePks1rTD9azZRKVvzs=
-		</data>
-		<key>Resources/Packs/studio/up/backspace-1.wav</key>
-		<data>
-		M0FyiUjLuvToaxXi+wGozHlbnJs=
-		</data>
-		<key>Resources/Packs/studio/up/enter-0.wav</key>
-		<data>
-		qCTa/yRIy20hOr4Oy2DrYm4xI6Y=
-		</data>
-		<key>Resources/Packs/studio/up/enter-1.wav</key>
-		<data>
-		68SyS0I7dyIlSq3q3fCiZh3vmNM=
-		</data>
-		<key>Resources/Packs/studio/up/function-0.wav</key>
-		<data>
-		mjTkY3oU+okqw3YvQTMTJz2rI/Q=
-		</data>
-		<key>Resources/Packs/studio/up/function-1.wav</key>
-		<data>
-		1QKSSHpRzOxqS6JcDwVfXU/Q9uI=
-		</data>
-		<key>Resources/Packs/studio/up/modifier-0.wav</key>
-		<data>
-		C3D65AiU/YSO1lYhhwLWhWrH46E=
-		</data>
-		<key>Resources/Packs/studio/up/modifier-1.wav</key>
-		<data>
-		eOKvTJF0im135vL/8DVn1bgg9NE=
-		</data>
-		<key>Resources/Packs/studio/up/regular-0.wav</key>
-		<data>
-		hhozh283F9c7rNn1MdsBr9Ls5mE=
-		</data>
-		<key>Resources/Packs/studio/up/regular-1.wav</key>
-		<data>
-		CmOeBBm46x0KnNy9pro1/MI71z0=
-		</data>
-		<key>Resources/Packs/studio/up/space-0.wav</key>
-		<data>
-		E1WV8/OgdHEanSPAHHA0AD2Bmx0=
-		</data>
-		<key>Resources/Packs/studio/up/space-1.wav</key>
-		<data>
-		1akXUUg/m651fPt41n8xdtAL0IQ=
-		</data>
-		<key>Resources/Packs/tactile/down/regular-0.wav</key>
-		<data>
-		i9gOUmQT5k2nMjAUlLzfsGP6gVA=
-		</data>
-		<key>Resources/Packs/tactile/down/regular-1.wav</key>
-		<data>
-		eYJDsaE4rHdeUGo3RF3JcAsQNuM=
-		</data>
-		<key>Resources/Packs/tactile/manifest.json</key>
-		<data>
-		hT4xVpM5QeDcVIajZGwR8kXwOUo=
+		LO7ovIaGwD6zDDpzXe77QxUITms=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -721,181 +517,6 @@
 			<key>hash2</key>
 			<data>
 			PcNoH0zs5sYYXEOF+CL+TgoHmon7wwB2sCag9tey2d8=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/backspace-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			VlVVw9gDJk0B4CUPIce9LriYaP+FCGwt6kZmSBD1lk8=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/backspace-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			TPJKl/v++Ra9EskjCFQ+A7mLjegOkBJOWDvXsUT/jpo=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/enter-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			uDwKTpACEQ8VsO7dlWB1ReuoJ2l631mVBJMP6gojPTI=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/enter-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			OtIZxusYL8vSSMuXPNcx5sl2LqDLQtY/400EBvU+tbM=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/function-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			zeJvwqqcZXggr1HYXoFMMaHoPYsorWcmUzdiDtBEb+I=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/function-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			8eOSxTLs2csbppcoMA+ihdtuYUg95fimgFpX5yE0lV4=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/modifier-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			u45gu0wD1bM19/IQxFtwcBwwKzWr7bbVI3/I/mQbUi4=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/modifier-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			/xtoQt24M8F5kszSHyj/4gRw2i+02MrFUiB+CwGgyY8=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/regular-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			r8+vnufDyna8+EL1J+cxACd42OCyuAuZvhMx3lfO6Xs=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/regular-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			+L0hF/K7K1n0ljlknLsWG/A4hPjJVwz1zfkW7Y8U9TY=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/space-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			41kfngXpLdA7jZA6Bbbgv9xbtA1ApbHSvCY5OUEZBAg=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/down/space-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			fQtksEge8022a19bcUYRYysWYNa2LfYGH4FosJZ/ABw=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/manifest.json</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			pyfRlUabzkBnvLQiuXu5q2HRntTR5a09GHwkvtspqmA=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/backspace-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			aF1yWy6Xf1rPa0+Lun0GYTO4wTHi0DRtfAwxlJa3P4s=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/backspace-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			TTVwI4K4io1Zsbpal9+UEHKGkL3zA99uY1jQKXCLETg=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/enter-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			bSsXPQmqnHvKQUDtt36sAbtD0GD4r/XjHm6lj5e0aas=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/enter-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			frhkXhSyCpY4sMQaMelJ5c24BTX2lRc9wTiZc3Uuqd8=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/function-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			6s/Z/Kzlk71NmLUC6dKsTLBSNGrTUbVWX2ODf4dlFB8=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/function-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			nZLYJBriwzkv7ELy1Lsk0GpOsx0KDGqPxy01kIdstLI=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/modifier-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			cg/byAmx7cbq3eEFS1SLJbBMo6m3A3gF1IvaVoHvP1I=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/modifier-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			TGPc9jYmJrM39piCO3TSGXd0DJAxAyeNlyfXK04xML0=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/regular-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			UPuxrkcvbYeEKOfI3J0m5h0oYr+4f3GZc8Tw9ybhaFs=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/regular-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			+7SuhibvldxMNxwVnt8A64RGP1zRSPhxa5IKJiVXnjI=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/space-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			+dAFHrP6Gwogkci5Y3Mt0rmXVLQ1A4YGnmAN0WPcP+k=
-			</data>
-		</dict>
-		<key>Resources/Packs/felt/up/space-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			KK9mTjA0amOanIs6JB+E7Uigo/O9/NXrLk+4oPium0M=
 			</data>
 		</dict>
 		<key>Resources/Packs/holypanda/down/backspace-1.wav</key>
@@ -1220,375 +841,193 @@
 			cKsIkPtJuaDNqKSg+MvLQZ7x55MmX69MJcl4MqzYrdU=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/backspace-0.wav</key>
+		<key>Resources/Packs/rainy75-clacky/LICENSE.txt</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			hkIc1fXgxd6WwNqAxroVrzIewgcWixkSgzMd9F5B1I8=
+			SKRNF44U6gKTyyxxburwWrNnl4sM9s6vsHcHQAwf2s0=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/backspace-1.wav</key>
+		<key>Resources/Packs/rainy75-clacky/concatenated_audio.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			5OKbzRzXRfguwoQYLGaWiN4wOEVrOl1pg9SwOJtZrDU=
+			E/76XyCjGPaSHM8G73NaxcgDfUoOb+rEEroItw9/Ijs=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/enter-0.wav</key>
+		<key>Resources/Packs/rainy75-clacky/config.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			hPNLwG7CYOAJUn9ngHLNkphmKNOq8s5+PtgkJrjKfJE=
+			OwTnq6IfNzthwu1KaDeRmSL9DTetTx5N+mNOKnTu0Hk=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/enter-1.wav</key>
+		<key>Resources/Packs/rainy75-creamy/LICENSE.txt</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			YeVmHz4hviVW6Yvul6TspegGMcJBSTr8C1GVFnrOJCA=
+			pW3cGu7QA68tMGem3Z7DF1Z0W2lLN5NTmUJf7/ssSGg=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/function-0.wav</key>
+		<key>Resources/Packs/rainy75-creamy/concatenated_audio.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			h6Xw6Z/S2u4887cJgQ/aA7imxK1XzSqKzGJ058F0dQA=
+			JUxEAILRJZVfpnzqXshX+dMUMkkgpVlo5aD6DUgfLo0=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/function-1.wav</key>
+		<key>Resources/Packs/rainy75-creamy/config.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			IyEZtXfXVYHcJoXBAGTn1ZigVoF/bDY5Q6fCGbKO+8g=
+			O5A1sAWA8+LDs8r2xj4Vs3TBGQpeDVaPrFBbSK9DOHU=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/modifier-0.wav</key>
+		<key>Resources/Packs/rainy75-thocky/LICENSE.txt</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			cUSQzkyksSrlY2+b5VGyrE4mwVkVCHUf6dCYvEdNkF8=
+			VwLGEsX0WqHDcejx2HVYC8WY6CX543gb3LTUcf0BAXU=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/modifier-1.wav</key>
+		<key>Resources/Packs/rainy75-thocky/concatenated_audio.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			gpLHaGcfFOoxd48muZLDu9Bkc6/zQyTiev0SdUCnEtM=
+			9ra9uL8yVg/9wU3wefJ9UFjQKF0/Q7aiFeurnlIvesA=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/regular-0.wav</key>
+		<key>Resources/Packs/rainy75-thocky/config.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			yN24fuvf3RkBR5EgTm4YmYbPTep0/bSN2CKW5V2AoIA=
+			k2D5mcdWSlOkiG5FQV/dX19pU7oT7+S3s7o2DlC+J7U=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/regular-1.wav</key>
+		<key>Resources/Packs/rainy75/CREDITS.txt</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			UX2FcejabpnRS9wVlWIHpC86koVQADcDyvOfCcIcUJs=
+			29CeMmvkmmmEvLn1dGvP0Hq77lN3USaSwVVApfoGxwI=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/space-0.wav</key>
+		<key>Resources/Packs/rainy75/delete.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			9sBRZ3JQdReOf2+WeuJBQx/ZGi1k0DhioBR7uoEDab4=
+			lygdZSS2S9vUKT8j/wdIjxvqpAhTWcB9oG0HF35v8n4=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/down/space-1.wav</key>
+		<key>Resources/Packs/rainy75/enter.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ezkxuK6PP+WHosKGbf8g2oXDzAJEwvEUTx7FxNym0/w=
+			VnH7DvPHIaf9TM2oA7tRZudFo3Th9zUsfgkzNbh1XTw=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/manifest.json</key>
+		<key>Resources/Packs/rainy75/key01.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			2hyK5e/1nT72tqQZD/lZJmeyh/b8O7WkmMc3GZjzlUw=
+			AMXXr5I/LcOi0NXogIbevwfhSO/2n+TcZfwBSpaUAA8=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/backspace-0.wav</key>
+		<key>Resources/Packs/rainy75/key02.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			VUlMEG2iFGdFFbwg4NCUqIupSDoJ9JQIEaK8aG1da1I=
+			M85FJkBIWM1lUxbimRQDg4SN8kZdn+i1sa1bRf3FiUM=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/backspace-1.wav</key>
+		<key>Resources/Packs/rainy75/key03.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			Xpq+teGZPdpWCgknwegpPFcvZAhmJ8IT46QjuW6kYbQ=
+			j8rYDkIjHskHat5C2RbWyWKKBjKIq50GGTYJj5o5Oco=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/enter-0.wav</key>
+		<key>Resources/Packs/rainy75/key04.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			N8wTWUroDpD3JxDKciuBfRMk1aYEOePHCadrPIf94a8=
+			MFU0RSkEAGx8lMJNMcJ/S6920biZ2t++SSE9J7zNehg=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/enter-1.wav</key>
+		<key>Resources/Packs/rainy75/key05.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			tjpB3SzsIQ7jTJ+iScjcFY8soGPm8OLUAK53lAtoDUs=
+			ebPccyCaUAkN1tmGlTPi0CPok/UXXvg33xfEtaqgcRw=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/function-0.wav</key>
+		<key>Resources/Packs/rainy75/key06.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			El7ydjKNE06+k99kq5M/AOItfYTk4qNHw28riWsZOy0=
+			a5JQy9t20g5hGYmGQO2smsbGPugPc6WxzoD+mpXt+cY=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/function-1.wav</key>
+		<key>Resources/Packs/rainy75/key07.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			b4HtDqmZscMgOHEz13wYzAimFiF9NUJEpYEZtSpA31k=
+			5lJQdWHhMco+SQcKwKE4irk206arHQcT6JBFcmlCZds=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/modifier-0.wav</key>
+		<key>Resources/Packs/rainy75/key08.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ICGNlCaLqtsuilYOsx+6VduJR+LxTPHOZuSVgYahI1A=
+			SrAWvxTlgBtpMR6jH7w3hoGXCOj8p390k1rbBpi/2xc=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/modifier-1.wav</key>
+		<key>Resources/Packs/rainy75/key09.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			mU6K4KeBwaVi0AB3O+1ZNdrLJbTFJqdbrypWItWivGg=
+			KILOEzHx6eFOO7KGLEp4uFKmJ1AiycSmfUkF5txZRFQ=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/regular-0.wav</key>
+		<key>Resources/Packs/rainy75/key10.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			CybFFmbxBaG9g14/xPU+7A/mpP85X8dawkcO5/+7KmQ=
+			RKAHFP7EE84r2rfWxc/PYaRUY9aV3taIwz3oXc/29UE=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/regular-1.wav</key>
+		<key>Resources/Packs/rainy75/key11.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			arK/INf/zDW25WdAX5UUJq46eMM5hCghlAlCsZ5AODU=
+			vomTRa6gR2au3bUuQ4udbv5CrsOmJlwvagx+WHQycAg=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/space-0.wav</key>
+		<key>Resources/Packs/rainy75/key12.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			r/Prp0HsWIPkOpqqAGb5v8IkOcOTMA/urRlN83mzV7s=
+			zdz3aIKwHMF10Ws/e0ULDawPSvvNBU7EI8d32ryrJAI=
 			</data>
 		</dict>
-		<key>Resources/Packs/spring/up/space-1.wav</key>
+		<key>Resources/Packs/rainy75/key13.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			t+Dry+veHBqT11aCsFs0lCl2AT9X8NO/rykaz+t87h4=
+			bRH4mohxSsZHw3UZlxrL1xzoW/3MdSoYkV1dVmyiS1k=
 			</data>
 		</dict>
-		<key>Resources/Packs/studio/down/backspace-0.wav</key>
+		<key>Resources/Packs/rainy75/key14.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			hqMgBtr61YdXUG02NrWGC1CgpY0iKXD2dmdzViEu1KE=
+			zXzXjKZqnN9M008C+QC8bxTXdxe+zFX1UjkjRuXkzrs=
 			</data>
 		</dict>
-		<key>Resources/Packs/studio/down/backspace-1.wav</key>
+		<key>Resources/Packs/rainy75/space.wav</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			HDZ2SfxorpPTGT3+IrYDrU1/goWYgRPCpqgiQpz7VC8=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/enter-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			Nnehri8O+7J9S+A5K0S9aaUI1PYZWV2Mo0o/m7a0+qI=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/enter-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			4pcYFRFeTC+pkrLTRu+qLXtwH0tJ07gmFfeFB35tnnA=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/function-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			NdD+1PT5ddoVMzp77JbE8K4+jrhI5DuLyMzA0yWCIT0=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/function-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			O84q7fkMJZ0L8APYPIIwTlTsIHWZF13guOD2yRkBfac=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/modifier-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			8wDbF4wJOuD57xMl1XHB4KbWE02nRD1hnRZVkW/YGh0=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/modifier-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			Uq7HTKHU/Y5xxvyGGewBBZ+cZliBz3j6DEnkSWYtRMA=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/regular-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			6bK8PY2KneUaWL2IBXufh3xfW+FMiA5PSCXEJc1k76A=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/regular-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			rHV0YaE+NP6rODXSikpUprarYESCAk7gd2+5Z0HbHQo=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/space-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			n6Wmrca00tWAUEUsVNxXjnxKpH01FQIONA0/BunqjgY=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/down/space-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			qMYx5caIsvKzBNGd0koBXsbA5xes98edxzfwd3Gv3IU=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/manifest.json</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			wB8MDk4WA4B9+LaDXiqIXkoLNN0wl9ho++Lr/P99WjY=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/backspace-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			SYGS4rpMZaLNzwLZYEle08dC1Zbmap+wdoc+XZk/2Rg=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/backspace-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			0svqkg/TFSAPEJonfGnO689A7llnJutmQrj9rfjImRs=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/enter-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			lkz2vJFXHVgNekZ4lP04USI6/mheAdqarDA539jY2mk=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/enter-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			Ye1b8CFRS69DYVK2XWwbXNzIhOmXbGKIIbxZ4HDtors=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/function-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			4Prb/f/004wXJx2fSwqns8qFBPeDtRKWjmECyqVA1ns=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/function-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			YW58c17NnY1nzSRlx0V75dnCxtW6wb38AdKs+KkH3S4=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/modifier-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			Z3KdVh8KRG+EXdHlUEJY8aRPFezcl5IOghmr2kZEqSw=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/modifier-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			025s7TP0mq2KIlbAAaYNrBui8L6MW6x6otutRvE3fgU=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/regular-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			wV2N4E1V4t3PRWaHCVH+GmM4cvGThngfSwIBkN5TTLE=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/regular-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			HbTg1Mh0vhDTBF9WYKQal3gFuJeO7NK3QprdHOMMg+4=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/space-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			XGp3gr6qHHTAiZoK+p18Blnh55/CQS//QBoZB0J3ihA=
-			</data>
-		</dict>
-		<key>Resources/Packs/studio/up/space-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			WI+EbWQdwSzCY53I+B2mn5J/Qv3omV8TlCSuNbhe9Ko=
-			</data>
-		</dict>
-		<key>Resources/Packs/tactile/down/regular-0.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			LG2/K1Q5xYZ8uyAxnSqnomFD07COYrNZvUmsAVeq4ns=
-			</data>
-		</dict>
-		<key>Resources/Packs/tactile/down/regular-1.wav</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			OWTxGdLh/jMkMtDHq06L//8nBYPLzRUcCQdnjXWKQNo=
-			</data>
-		</dict>
-		<key>Resources/Packs/tactile/manifest.json</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			1XIb9wdq/jmACkzkZkh1clNTa4XEcy70ukG3NeYmed0=
+			oCPnLCwU5pPs3FJfd5bErNyDdgOQQR00ZWErOZZ3r7I=
 			</data>
 		</dict>
 	</dict>

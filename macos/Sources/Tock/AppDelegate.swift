@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
             button.image = TrayIcon.make()
+            button.toolTip = nil
             button.action = #selector(togglePanel)
             button.target = self
         }

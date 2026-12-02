@@ -41,20 +41,42 @@ enum CustomPacks {
             return []
         }
         return items.compactMap { folder -> PackInfo? in
-            guard let manifest = rustManifest(in: folder) else { return nil }
-            let id = manifest["id"] as? String ?? folder.lastPathComponent
-            let name = manifest["name"] as? String ?? folder.lastPathComponent
-            let author = manifest["author"] as? String ?? ""
-            let license = manifest["license"] as? String ?? ""
-            let note = [author, license].filter { !$0.isEmpty }.joined(separator: " · ")
+            if let manifest = rustManifest(in: folder) {
+                let id = manifest["id"] as? String ?? folder.lastPathComponent
+                let name = manifest["name"] as? String ?? folder.lastPathComponent
+                let author = manifest["author"] as? String ?? ""
+                let license = manifest["license"] as? String ?? ""
+                let note = [author, license].filter { !$0.isEmpty }.joined(separator: " · ")
+                return PackInfo(
+                    id: id,
+                    name: name,
+                    note: note.isEmpty ? "Bundled recording" : note,
+                    group: .recorded,
+                    symbol: "waveform.circle.fill",
+                    tint: (0.35, 0.55, 0.75),
+                    make: { loadRust(manifest, folder: folder) }
+                )
+            }
+            let config = mechvibesConfig(in: folder)
+            guard config != nil || !audioFiles(in: folder).isEmpty else { return nil }
+            let author = config?["author"] as? String ?? ""
+            let displayNames = [
+                "rainy75": "Rainy 75",
+                "rainy75-clacky": "Rainy 75 Clacky",
+                "rainy75-creamy": "Rainy 75 Creamy",
+                "rainy75-thocky": "Rainy 75 Thocky",
+            ]
+            let name = displayNames[folder.lastPathComponent]
+                ?? (config?["name"] as? String)
+                ?? folder.lastPathComponent.replacingOccurrences(of: "-", with: " ")
             return PackInfo(
-                id: id,
+                id: folder.lastPathComponent,
                 name: name,
-                note: note.isEmpty ? "Bundled recording" : note,
+                note: author.isEmpty ? "Recorded keyboard" : "Recorded · " + author,
                 group: .recorded,
-                symbol: "waveform.circle.fill",
-                tint: (0.35, 0.55, 0.75),
-                make: { loadRust(manifest, folder: folder) }
+                symbol: "keyboard.fill",
+                tint: (0.4, 0.5, 0.8),
+                make: { load(folder) }
             )
         }.sorted { $0.name < $1.name }
     }
