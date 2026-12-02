@@ -11,21 +11,31 @@ enum CustomPacks {
         return url
     }
 
-    /// В собранном приложении записи лежат в Resources/Packs, при запуске из .build — в проекте.
-    private static var bundledRoot: URL? {
-        let candidates = [
-            Bundle.main.resourceURL?.appendingPathComponent("Packs", isDirectory: true),
-            URL(fileURLWithPath: "Resources/Packs", isDirectory: true),
-        ]
-        return candidates.compactMap { $0 }.first { folder in
-            let items = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
-            return items.contains { item in
-                isFolder(item) && (
-                    !audioFiles(in: item).isEmpty
-                    || FileManager.default.fileExists(atPath: item.appendingPathComponent("config.json").path)
-                )
-            }
+    /// Корни паков: публичные и локальные. Локальные записи (маскот, паки с
+    /// лицензией «только для личного использования») в репозиторий не попадают
+    /// и лежат только на этой машине.
+    ///
+    /// В собранном приложении берём Resources бандла, при запуске из .build —
+    /// папку проекта. Один корень, без дублей.
+    private static func root(folder name: String) -> URL? {
+        if let bundle = Bundle.main.resourceURL?.appendingPathComponent(name), hasPacks(bundle) {
+            return bundle
         }
+        let local = URL(fileURLWithPath: "Resources").appendingPathComponent(name)
+        return hasPacks(local) ? local : nil
+    }
+
+    private static var bundledRoots: [URL] {
+        [root(folder: "Packs")].compactMap { $0 }
+    }
+
+    private static var localRoots: [URL] {
+        [root(folder: "Packs-Local")].compactMap { $0 }
+    }
+
+    private static func hasPacks(_ folder: URL) -> Bool {
+        let items = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+        return items.contains { isFolder($0) }
     }
 
     private static let extensions: Set<String> = ["wav", "aif", "aiff", "caf", "mp3", "m4a", "flac"]
@@ -51,58 +61,78 @@ enum CustomPacks {
     }
 
     /// Встроенные записи: папка клавиатуры, внутри — либо файлы, либо папки-варианты.
+    /// Одна и та же клавиатура может лежать в публичном и локальном корне: варианты сливаются.
     static func bundled() -> [PackInfo] {
-        guard let root = bundledRoot else { return [] }
-        // Сначала клавиатура пользователя, дальше по алфавиту.
-        let preferred = ["Rainy 75"]
-        func rank(_ name: String) -> (Int, String) {
-            (preferred.firstIndex(of: name) ?? preferred.count, name)
+        var folders: [String: [URL]] = [:]
+        for root in bundledRoots + localRoots {
+            let items = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+            for item in items where isFolder(item) {
+                folders[item.lastPathComponent, default: []].append(item)
+            }
         }
-        let families = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]))?
-            .filter { isFolder($0) }
-            .sorted { rank($0.lastPathComponent) < rank($1.lastPathComponent) } ?? []
+
+        func familyRank(_ name: String) -> (Int, String) {
+            (preferredFamilies.firstIndex(of: name) ?? preferredFamilies.count, name)
+        }
+        func variantRank(_ name: String?) -> (Int, String) {
+            let title = name ?? ""
+            return (preferredVariants.firstIndex(of: title) ?? preferredVariants.count, title)
+        }
 
         var packs: [PackInfo] = []
-        for family in families {
-            let name = family.lastPathComponent
+        for name in folders.keys.sorted(by: { familyRank($0) < familyRank($1) }) {
             let familyID = slug(name)
+            var variants: [PackInfo] = []
 
-            // Варианты: подпапки с аудио
-            let variants = ((try? FileManager.default.contentsOfDirectory(at: family, includingPropertiesForKeys: [.isDirectoryKey])) ?? [])
-                .filter { isFolder($0) && !audioFiles(in: $0).isEmpty }
-                .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            for family in folders[name] ?? [] {
+                let subfolders = ((try? FileManager.default.contentsOfDirectory(at: family, includingPropertiesForKeys: [.isDirectoryKey])) ?? [])
+                    .filter { isFolder($0) && !audioFiles(in: $0).isEmpty }
+                    .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
-            if variants.isEmpty {
-                guard !audioFiles(in: family).isEmpty else { continue }
-                packs.append(PackInfo(
-                    id: familyID,
-                    name: name,
-                    note: credit(folder: family, count: audioFiles(in: family).count),
-                    group: .recorded,
-                    symbol: "keyboard.fill",
-                    tint: (0.45, 0.42, 0.58),
-                    make: { load(family) },
-                    family: name
-                ))
-            } else {
-                for variant in variants {
-                    let variantName = variant.lastPathComponent
-                    packs.append(PackInfo(
-                        id: familyID + "." + slug(variantName),
-                        name: variantName,
-                        note: credit(folder: variant, count: audioFiles(in: variant).count),
+                if subfolders.isEmpty {
+                    guard !audioFiles(in: family).isEmpty else { continue }
+                    variants.append(PackInfo(
+                        id: familyID,
+                        name: name,
+                        note: credit(folder: family, count: audioFiles(in: family).count),
                         group: .recorded,
                         symbol: "keyboard.fill",
                         tint: (0.45, 0.42, 0.58),
-                        make: { load(variant) },
-                        family: name,
-                        variant: variantName
+                        make: { load(family) },
+                        family: name
                     ))
+                } else {
+                    for variant in subfolders {
+                        let variantName = variant.lastPathComponent
+                        variants.append(PackInfo(
+                            id: familyID + "." + slug(variantName),
+                            name: variantName,
+                            note: credit(folder: variant, count: audioFiles(in: variant).count),
+                            group: .recorded,
+                            symbol: "keyboard.fill",
+                            tint: (0.45, 0.42, 0.58),
+                            make: { load(variant) },
+                            family: name,
+                            variant: variantName
+                        ))
+                    }
                 }
+            }
+
+            guard !variants.isEmpty else { continue }
+            // Единственный вариант показывает имя клавиатуры целиком.
+            if variants.count == 1, let only = variants.first, only.variant == nil {
+                packs.append(only)
+            } else {
+                packs.append(contentsOf: variants.sorted { variantRank($0.variant) < variantRank($1.variant) })
             }
         }
         return packs
     }
+
+    /// Первыми идут клавиатура пользователя и привычные варианты её записи.
+    private static let preferredFamilies = ["Rainy 75"]
+    private static let preferredVariants = ["Creamy", "Clacky", "Thocky", "Recorded"]
 
     private static func isFolder(_ url: URL) -> Bool {
         (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
@@ -110,6 +140,10 @@ enum CustomPacks {
 
     /// Подпись: автор и лицензия записи.
     private static func credit(folder: URL, count: Int) -> String {
+        // Паки с лицензией «только для личного использования» живут локально.
+        if let text = licenseText(in: folder), text.lowercased().contains("personal use") {
+            return "Только для личного использования"
+        }
         var parts: [String] = []
         if let config = mechvibesConfig(in: folder),
            let author = config["author"] as? String,
@@ -123,6 +157,15 @@ enum CustomPacks {
             parts.append("Живая запись, файлов: \(count)")
         }
         return parts.joined(separator: " · ")
+    }
+
+    private static func licenseText(in folder: URL) -> String? {
+        for name in ["LICENSE.txt", "LICENSE-MIT.txt", "CREDITS.txt"] {
+            if let text = try? String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8) {
+                return text
+            }
+        }
+        return nil
     }
 
     /// Строка про лицензию из LICENSE.txt или CREDITS.txt рядом с записью.

@@ -414,7 +414,7 @@ private func drumsBank() -> RawBank {
 // MARK: - Каталог
 
 enum PackCatalog {
-    static let defaultID = "rainy75"
+    static let defaultID = "rainy75.creamy"
 
     /// Синтезированных паков больше нет: звучат только реальные записи клавиатур.
     static let builtIn: [PackInfo] = []

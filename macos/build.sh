@@ -17,6 +17,11 @@ if [ -d Resources/Packs ]; then
   cp -R Resources/Packs "$APP/Contents/Resources/Packs"
 fi
 
+# Локальные паки (личные лицензии) — тоже только локальная сборка
+if [ -d Resources/Packs-Local ]; then
+  cp -R Resources/Packs-Local "$APP/Contents/Resources/Packs-Local"
+fi
+
 # Картинки маскота — только локальная сборка, в публичный репозиторий не попадают
 if [ -d Resources/Mascot ]; then
   cp -R Resources/Mascot "$APP/Contents/Resources/Mascot"

@@ -281,9 +281,9 @@ private struct SoundsPage: View {
             if !keyboards.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     SectionLabel(text: "Клавиатуры")
-                    LazyVGrid(columns: columns, spacing: 14) {
+                    VStack(spacing: 10) {
                         ForEach(families(keyboards), id: \.name) { family in
-                            FamilyCard(family: family)
+                            FamilyRow(family: family)
                         }
                     }
                 }
@@ -369,7 +369,7 @@ private func families(_ packs: [PackInfo]) -> [Family] {
     return order.map { Family(name: $0, variants: grouped[$0] ?? []) }
 }
 
-private struct FamilyCard: View {
+private struct FamilyRow: View {
     let family: Family
     @ObservedObject private var prefs = Prefs.shared
     @ObservedObject private var library = SoundLibrary.shared
@@ -379,33 +379,25 @@ private struct FamilyCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "keyboard")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(current == nil ? Theme.tertiary : Theme.text)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(family.name)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Theme.text)
-                    Text(current?.note ?? family.variants.first?.note ?? "")
-                        .font(.system(size: 11))
-                        .foregroundStyle(Theme.tertiary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                if let id = family.variants.first?.id {
-                    Button {
-                        prefs.togglePin(id)
-                    } label: {
-                        Image(systemName: prefs.pinned.contains(id) ? "pin.fill" : "pin")
-                            .font(.system(size: 11))
-                            .foregroundStyle(prefs.pinned.contains(id) ? Theme.burgundyGlow : Theme.tertiary)
-                    }
-                    .buttonStyle(.plain)
-                }
+        HStack(alignment: .center, spacing: 16) {
+            Image(systemName: "keyboard")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(current == nil ? Theme.tertiary : Theme.text)
+                .frame(width: 22)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(family.name)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                Text(current?.note ?? family.variants.first?.note ?? "")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.tertiary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
+            .frame(minWidth: 180, alignment: .leading)
+
+            Spacer(minLength: 8)
 
             if family.variants.count > 1 {
                 HStack(spacing: 6) {
@@ -418,19 +410,31 @@ private struct FamilyCard: View {
                             library.select(variant.id) { AppServices.shared.director.preview() }
                         }
                     }
-                    Spacer(minLength: 0)
                 }
             }
+
+            Button {
+                if let id = (current ?? family.variants.first)?.id {
+                    prefs.togglePin(id)
+                }
+            } label: {
+                Image(systemName: isPinned ? "pin.fill" : "pin")
+                    .font(.system(size: 11))
+                    .foregroundStyle(isPinned ? Theme.burgundyGlow : Theme.tertiary)
+            }
+            .buttonStyle(.plain)
+            .help(isPinned ? "Убрать из меню" : "Показывать в меню")
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
-                .fill(current != nil ? Theme.burgundy.opacity(0.22) : Theme.surface)
+                .fill(current != nil ? Theme.burgundy.opacity(0.20) : Theme.surface)
         }
         .overlay {
             RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
-                .strokeBorder(current != nil ? Theme.burgundyGlow.opacity(0.65) : Theme.hairline, lineWidth: 1)
+                .strokeBorder(current != nil ? Theme.burgundyGlow.opacity(0.6) : Theme.hairline, lineWidth: 1)
         }
         .contentShape(RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous))
         .onTapGesture {
@@ -438,6 +442,11 @@ private struct FamilyCard: View {
             prefs.packID = first.id
             library.select(first.id) { AppServices.shared.director.preview() }
         }
+    }
+
+    private var isPinned: Bool {
+        guard let id = (current ?? family.variants.first)?.id else { return false }
+        return prefs.pinned.contains(id)
     }
 }
 
@@ -450,6 +459,8 @@ private struct VariantChip: View {
         Button(action: choose) {
             Text(title)
                 .font(.system(size: 11, weight: .medium))
+                .lineLimit(1)
+                .fixedSize()
                 .foregroundStyle(isActive ? Color.white : Theme.secondary)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 6)

@@ -13,3 +13,5 @@ release/
 macos/Resources/Mascot/
 macos/build/
 macos/.build/
+
+macos/Resources/Packs-Local/
