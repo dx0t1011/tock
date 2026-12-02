@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
