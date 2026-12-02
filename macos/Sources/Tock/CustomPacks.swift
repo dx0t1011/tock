@@ -40,7 +40,7 @@ enum CustomPacks {
               let items = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]) else {
             return []
         }
-        return items.compactMap { folder -> PackInfo? in
+        var result = items.compactMap { folder -> PackInfo? in
             if let manifest = rustManifest(in: folder) {
                 let id = manifest["id"] as? String ?? folder.lastPathComponent
                 let name = manifest["name"] as? String ?? folder.lastPathComponent
@@ -78,7 +78,14 @@ enum CustomPacks {
                 tint: (0.4, 0.5, 0.8),
                 make: { load(folder) }
             )
-        }.sorted { $0.name < $1.name }
+        }
+        if let topre = PackCatalog.builtIn.first(where: { $0.id == "deep" }) {
+            result.append(PackInfo(
+                id: "topre", name: "Topre (synthesized)", note: "Synthesized · round dome",
+                group: .recorded, symbol: "keyboard.fill", tint: topre.tint, make: topre.make
+            ))
+        }
+        return result.sorted { $0.name < $1.name }
     }
 
     static func scan() -> [PackInfo] {
