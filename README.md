@@ -9,7 +9,7 @@ Mechanical keyboard sounds for macOS and Windows. Tock sits in the menu bar or t
 | Platform | What runs |
 |---|---|
 | macOS 14.2+ | Native AppKit app in `macos/` — dark matte-glass interface, burgundy accent, mascot, statistics |
-| Windows 10/11 x64 | Tauri app in `src-tauri/` with the classic panel, tray menu and silence rules |
+| Windows 10/11 x64 | Tauri app in `src-tauri/` — the same dark glass interface, tray menu and silence rules |
 
 Both read the same recordings from [`packs/`](packs): fifteen takes of ten keyboards, no synthesis. One catalog means one audio set to maintain, and the same sounds on both systems. The public macOS app ships without the mascot art and without personal-use recordings — those live only in a local build.
 
@@ -23,7 +23,7 @@ Download the build for your system from [GitHub Releases](https://github.com/dx0
 |---|---|
 | Apple Silicon, native app | `Tock-arm64.zip` |
 | Intel, native app | `Tock-x64.zip` |
-| Windows 10/11 | `Tock-0.1.0-windows-x64.msi` or `...-portable.zip` |
+| Windows 10/11 | `Tock-1.1.0-windows-x64.msi` or `...-portable.zip` |
 
 - **macOS** — Unzip and move Tock.app to Applications. Builds use an ad-hoc signature. On first launch, Control-click the app and choose **Open**; if macOS asks, allow it in **System Settings → Privacy & Security**. To clear the quarantine flag yourself: `xattr -d com.apple.quarantine /Applications/Tock.app`. Then enable **Privacy & Security → Input Monitoring** for Tock. Preview in the settings window plays without that permission.
 - **Windows** — Run the x64 MSI, or extract the portable ZIP and open Tock.exe. An unsigned build may show SmartScreen: **More info → Run anyway**. The app uses the system WebView2 runtime; if it is missing, install Microsoft's [Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
@@ -36,7 +36,7 @@ Variants of one keyboard sit inside its row as chips, so the list stays short. O
 
 **Keys** controls how hits sound: stereo position, release sounds, modifier volume. **Silence** mutes protected input and listed foreground apps; macOS also checks mirrored displays and, on 14.2+, an active microphone, Windows checks password controls exposed by UI Automation, remote sessions and presentation mode. Typed text is never requested or stored.
 
-The macOS interface is a dark matte-glass language with a single burgundy accent (#6D001A). The mascot belongs to the local build only: its art is not in this repository, so a public build simply has no mascot.
+Both apps share one interface language: a dark matte-glass surface with a single burgundy accent (#6D001A), keyboards as rows with variant chips, and Russian copy. The mascot belongs to the local build only: its art is not in this repository, so a public build simply has no mascot.
 
 ## Uninstall
 
