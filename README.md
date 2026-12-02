@@ -70,6 +70,6 @@ cargo test --locked
 
 ## Performance
 
-Measured on a macOS arm64 release build of the native app: 25 MB app bundle including all recordings, 0% CPU at idle, and no work while the panel is closed. The earlier Tauri build measured 10.66 MiB, ~75 MB RSS at idle and 2.66 ms p95 queue-to-PCM latency; details are in [docs/perf.md](docs/perf.md).
+Measured on a macOS arm64 release build of the native app: 16 MB app bundle including all recordings, about 100 MB RSS once launched, and 0–0.3% CPU at idle — the key tap and the panel are the only things that wake it. The earlier Tauri build measured 10.66 MiB, ~75 MB RSS at idle and 2.66 ms p95 queue-to-PCM latency; details are in [docs/perf.md](docs/perf.md).
 
 [Specification](SPEC.md) · [Task reports](docs/progress.md) · [Manual QA](docs/manual-qa.md) · [License](LICENSE)
