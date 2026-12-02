@@ -16,6 +16,15 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         }
     }
 
+    var subtitle: String {
+        switch self {
+        case .sounds: return "Клавиатуры, громкость и пробная печать"
+        case .behavior: return "Что звучит, как и куда выводится"
+        case .mascot: return "Компаньон на рабочем столе"
+        case .stats: return "Только счётчики, без текста"
+        }
+    }
+
     var icon: String {
         switch self {
         case .sounds: return "waveform"
@@ -36,7 +45,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         if let page { selection.page = page }
         if window == nil {
             let created = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 880, height: 640),
+                contentRect: NSRect(x: 0, y: 0, width: 900, height: 660),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                 backing: .buffered,
                 defer: false
@@ -45,7 +54,9 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
             created.titlebarAppearsTransparent = true
             created.titleVisibility = .hidden
             created.isReleasedWhenClosed = false
-            created.minSize = NSSize(width: 720, height: 480)
+            created.minSize = NSSize(width: 780, height: 540)
+            created.backgroundColor = Theme.windowBackground
+            created.appearance = NSAppearance(named: .darkAqua)
             created.contentView = NSHostingView(rootView: SettingsRoot(selection: selection))
             created.center()
             created.delegate = self
@@ -53,6 +64,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+        // macOS 14 не отдаёт фокус фоновому приложению: окно поднимаем принудительно.
+        window?.orderFrontRegardless()
     }
 }
 
@@ -67,94 +80,121 @@ struct SettingsRoot: View {
     var body: some View {
         HStack(spacing: 0) {
             sidebar
-            Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 22) {
                     if !services.hasKeyAccess { AccessBanner() }
-                    switch selection.page {
-                    case .sounds: SoundsPage()
-                    case .behavior: BehaviorPage()
-                    case .mascot: MascotPage()
-                    case .stats: StatsPage()
-                    }
+                    page
                 }
-                .padding(.horizontal, 28)
-                .padding(.top, 34)
-                .padding(.bottom, 28)
+                .padding(.horizontal, 30)
+                .padding(.top, 30)
+                .padding(.bottom, 30)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .background(Theme.black)
         }
-        .frame(minWidth: 720, minHeight: 480)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .frame(minWidth: 780, minHeight: 540)
+        .background(Theme.black)
+        .accentColor(Theme.burgundy)
+        .preferredColorScheme(.dark)
     }
 
-    /// Сам файл значка: системная версия перекрашивается под стиль значков macOS.
-    private var appIcon: NSImage {
-        Bundle.main.url(forResource: "AppIcon", withExtension: "icns").flatMap(NSImage.init(contentsOf:)) ?? NSApp.applicationIconImage
+    @ViewBuilder private var page: some View {
+        switch selection.page {
+        case .sounds: SoundsPage()
+        case .behavior: BehaviorPage()
+        case .mascot: MascotPage()
+        case .stats: StatsPage()
+        }
     }
 
+    private var appIcon: NSImage? {
+        Bundle.main.url(forResource: "AppIcon", withExtension: "icns").flatMap(NSImage.init(contentsOf:))
+    }
+
+    /// Узкая колонка с круглыми кнопками — как в UI Experiment #014.
     private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Image(nsImage: appIcon)
-                    .resizable()
-                    .frame(width: 38, height: 38)
-                Text("Tock").font(.title2.weight(.bold))
+        VStack(spacing: 10) {
+            Button {
+                selection.page = .sounds
+            } label: {
+                Group {
+                    if let appIcon {
+                        Image(nsImage: appIcon).resizable().interpolation(.high)
+                    } else {
+                        Image(systemName: "square.grid.2x2.fill").resizable().scaledToFit().padding(9)
+                    }
+                }
+                .frame(width: 40, height: 40)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .padding(.horizontal, 10)
-            .padding(.top, 34)
+            .buttonStyle(.plain)
             .padding(.bottom, 14)
 
             ForEach(SettingsPage.allCases) { page in
                 Button {
-                    selection.page = page
+                    withAnimation(.easeOut(duration: 0.16)) { selection.page = page }
                 } label: {
-                    Label(page.title, systemImage: page.icon)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .contentShape(Rectangle())
-                        .background(
-                            RoundedRectangle(cornerRadius: 7)
-                                .fill(selection.page == page ? Color.accentColor.opacity(0.18) : .clear)
-                        )
+                    SidebarIcon(systemName: page.icon, isActive: selection.page == page, title: page.title)
                 }
                 .buttonStyle(.plain)
             }
-            Spacer()
+
+            Spacer(minLength: 0)
+
+            Text("1.0")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(Theme.tertiary)
+                .padding(.bottom, 6)
         }
-        .padding(.horizontal, 10)
-        .frame(width: 190)
-        .background(.regularMaterial)
+        .padding(.top, 30)
+        .padding(.bottom, 18)
+        .frame(width: 76)
+        .frame(maxHeight: .infinity)
+        .background {
+            Rectangle()
+                .fill(Theme.graphite)
+                .overlay(alignment: .trailing) {
+                    Rectangle().fill(Theme.hairline).frame(width: 1)
+                }
+        }
     }
 }
 
 private struct AccessBanner: View {
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: 14) {
             Image(systemName: "keyboard.badge.ellipsis")
-                .font(.title2)
-                .foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Нужен доступ к клавиатуре").font(.headline)
-                Text("Пока доступа нет, звук играет только при выборе пака. Включи Tock в разделе «Мониторинг ввода». Если тумблер уже включён, а это сообщение не пропало, нажми «Сбросить доступ» и включи его заново. Приложение видит только положение клавиш, текст не читается и никуда не отправляется.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Theme.burgundyGlow)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Нужен доступ к клавиатуре")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                Text("Пока доступа нет, звук играет только при выборе клавиатуры. Включи Tock в «Мониторинге ввода». Если тумблер уже включён, а сообщение не пропало — нажми «Сбросить доступ» и включи заново. Видно только положение клавиш, текст не читается.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
-            VStack(spacing: 6) {
-                Button("Открыть настройки") {
-                    AppServices.shared.openInputMonitoringPane()
-                }
-                Button("Сбросить доступ") {
-                    AppServices.shared.resetKeyAccess()
-                }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 8) {
+                Button("Открыть настройки") { AppServices.shared.openInputMonitoringPane() }
+                    .buttonStyle(AccentButtonStyle())
+                Button("Сбросить доступ") { AppServices.shared.resetKeyAccess() }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.secondary)
             }
             .fixedSize()
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.12)))
+        .padding(18)
+        .background {
+            RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                .fill(Theme.burgundy.opacity(0.22))
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                .strokeBorder(Theme.burgundyGlow.opacity(0.45), lineWidth: 1)
+        }
     }
 }
 
@@ -187,58 +227,89 @@ private struct SoundsPage: View {
     @State private var testText = ""
     @State private var importFailed = false
 
-    private let columns = [GridItem(.adaptive(minimum: 148, maximum: 220), spacing: 12)]
+    private let columns = [GridItem(.adaptive(minimum: 220, maximum: 320), spacing: 14)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Text("Звуки").font(.largeTitle.weight(.bold))
-                Spacer()
-                Toggle("Звук мыши", isOn: $prefs.clicks)
-                    .toggleStyle(.switch)
-                    .padding(.trailing, 10)
-                Toggle("Звуки", isOn: $prefs.soundOn)
-                    .toggleStyle(.switch)
-            }
+        VStack(alignment: .leading, spacing: 20) {
+            PageHeader(title: "Звуки", subtitle: SettingsPage.sounds.subtitle)
 
-            HStack(spacing: 10) {
-                Image(systemName: "speaker.fill").foregroundStyle(.secondary)
-                Slider(value: $prefs.volume, in: 0...1)
-                Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
-                Text("\(Int(prefs.volume * 100))%")
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .frame(width: 42, alignment: .trailing)
+            GlassCard {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "speaker.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.tertiary)
+                        Slider(value: $prefs.volume, in: 0...1)
+                            .tint(Theme.burgundyGlow)
+                        Image(systemName: "speaker.wave.3.fill")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.secondary)
+                        Text("\(Int(prefs.volume * 100))%")
+                            .font(.system(size: 12, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.secondary)
+                            .frame(width: 40, alignment: .trailing)
+                    }
+
+                    Divider().overlay(Theme.hairline)
+
+                    HStack(spacing: 20) {
+                        switchRow("Звуки", "Общий выключатель", $prefs.soundOn)
+                        switchRow("Звук мыши", "Щелчок на кнопки мыши и трекпада", $prefs.clicks)
+                    }
+                }
             }
 
             TextField("Попробуй здесь: просто печатай", text: $testText)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.plain)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.text)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 13)
+                .background {
+                    Capsule().fill(Theme.surface)
+                }
+                .overlay {
+                    Capsule().strokeBorder(Theme.hairline, lineWidth: 1)
+                }
 
             if library.info(prefs.packID)?.musical == true {
                 SongSection()
             }
 
-            ForEach(PackGroup.allCases, id: \.self) { group in
-                let packs = library.packs.filter { $0.group == group }
-                if group == .custom || !packs.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text(group.rawValue).font(.title3.weight(.semibold))
-                            Spacer()
-                            if group == .custom {
-                                Button("Добавить пак…", action: addPack)
-                            }
+            let keyboards = library.packs.filter { $0.group == .recorded }
+            if !keyboards.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    SectionLabel(text: "Клавиатуры")
+                    LazyVGrid(columns: columns, spacing: 14) {
+                        ForEach(families(keyboards), id: \.name) { family in
+                            FamilyCard(family: family)
                         }
-                        if group == .custom && packs.isEmpty {
-                            Text("Выбери папку с аудиофайлами (wav, mp3, m4a, aif) или zip-пак с mechvibes.com. В папке файлы space, enter, delete, click и up* звучат на своих клавишах, остальные идут на обычные клавиши.")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        LazyVGrid(columns: columns, spacing: 12) {
-                            ForEach(packs) { pack in
-                                PackCard(pack: pack)
-                            }
+                    }
+                }
+            } else {
+                Text("Записи не установлены: положи паки в Resources/Packs или добавь свой пак ниже.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.tertiary)
+            }
+
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    SectionLabel(text: "Свои паки")
+                    Spacer()
+                    Button("Добавить пак…", action: addPack)
+                        .buttonStyle(PillButtonStyle())
+                }
+                let custom = library.packs.filter { $0.group == .custom }
+                if custom.isEmpty {
+                    Text("Выбери папку с аудиофайлами (wav, mp3, m4a, aif) или zip-пак. В папке файлы space, enter, delete, click и up* звучат на своих клавишах, остальные идут на обычные.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    LazyVGrid(columns: columns, spacing: 14) {
+                        ForEach(custom) { pack in
+                            PackCard(pack: pack)
                         }
                     }
                 }
@@ -246,6 +317,20 @@ private struct SoundsPage: View {
         }
         .alert("Здесь нет аудиофайлов", isPresented: $importFailed) {
             Button("Понятно", role: .cancel) {}
+        }
+    }
+
+    private func switchRow(_ title: String, _ note: String, _ value: Binding<Bool>) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.text)
+                Text(note).font(.system(size: 11)).foregroundStyle(Theme.tertiary)
+            }
+            Spacer(minLength: 6)
+            Toggle("", isOn: value)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(Theme.burgundy)
         }
     }
 
@@ -266,6 +351,119 @@ private struct SoundsPage: View {
     }
 }
 
+/// Клавиатура и её варианты записи: один пункт списка, внутри — подвыбор.
+private struct Family: Identifiable {
+    let name: String
+    let variants: [PackInfo]
+    var id: String { name }
+}
+
+private func families(_ packs: [PackInfo]) -> [Family] {
+    var order: [String] = []
+    var grouped: [String: [PackInfo]] = [:]
+    for pack in packs {
+        let name = pack.family.isEmpty ? pack.name : pack.family
+        if grouped[name] == nil { order.append(name) }
+        grouped[name, default: []].append(pack)
+    }
+    return order.map { Family(name: $0, variants: grouped[$0] ?? []) }
+}
+
+private struct FamilyCard: View {
+    let family: Family
+    @ObservedObject private var prefs = Prefs.shared
+    @ObservedObject private var library = SoundLibrary.shared
+
+    private var current: PackInfo? {
+        family.variants.first { $0.id == prefs.packID }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "keyboard")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(current == nil ? Theme.tertiary : Theme.text)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(family.name)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                    Text(current?.note ?? family.variants.first?.note ?? "")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.tertiary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                if let id = family.variants.first?.id {
+                    Button {
+                        prefs.togglePin(id)
+                    } label: {
+                        Image(systemName: prefs.pinned.contains(id) ? "pin.fill" : "pin")
+                            .font(.system(size: 11))
+                            .foregroundStyle(prefs.pinned.contains(id) ? Theme.burgundyGlow : Theme.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            if family.variants.count > 1 {
+                HStack(spacing: 6) {
+                    ForEach(family.variants) { variant in
+                        VariantChip(
+                            title: variant.variant ?? variant.name,
+                            isActive: current?.id == variant.id
+                        ) {
+                            prefs.packID = variant.id
+                            library.select(variant.id) { AppServices.shared.director.preview() }
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
+                .fill(current != nil ? Theme.burgundy.opacity(0.22) : Theme.surface)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
+                .strokeBorder(current != nil ? Theme.burgundyGlow.opacity(0.65) : Theme.hairline, lineWidth: 1)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous))
+        .onTapGesture {
+            guard let first = family.variants.first else { return }
+            prefs.packID = first.id
+            library.select(first.id) { AppServices.shared.director.preview() }
+        }
+    }
+}
+
+private struct VariantChip: View {
+    let title: String
+    let isActive: Bool
+    let choose: () -> Void
+
+    var body: some View {
+        Button(action: choose) {
+            Text(title)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(isActive ? Color.white : Theme.secondary)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
+                .background {
+                    Capsule().fill(isActive ? Theme.burgundy : Theme.surfaceHigh)
+                }
+                .overlay {
+                    Capsule().strokeBorder(isActive ? Theme.burgundyGlow.opacity(0.8) : Theme.hairline, lineWidth: 1)
+                }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 private struct SongSection: View {
     @ObservedObject private var prefs = Prefs.shared
 
@@ -273,6 +471,8 @@ private struct SongSection: View {
         HStack(spacing: 14) {
             Toggle("Каждая клавиша играет следующую ноту", isOn: $prefs.songMode)
                 .toggleStyle(.switch)
+                .tint(Theme.burgundy)
+                .font(.system(size: 13))
             Spacer()
             Picker("", selection: $prefs.tuneID) {
                 ForEach(Tune.all) { tune in
@@ -280,11 +480,10 @@ private struct SongSection: View {
                 }
             }
             .labelsHidden()
-            .frame(width: 220)
+            .frame(width: 200)
             .disabled(!prefs.songMode)
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.accentColor.opacity(0.08)))
+        .glassCard(padding: 14, radius: Theme.cornerSmall)
     }
 }
 
@@ -295,40 +494,44 @@ private struct PackCard: View {
 
     private var isSelected: Bool { prefs.packID == pack.id }
     private var isPinned: Bool { prefs.pinned.contains(pack.id) }
-    private var tint: Color { Color(.sRGB, red: pack.tint.r, green: pack.tint.g, blue: pack.tint.b) }
 
     var body: some View {
         Button(action: choose) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
-                    Keycap(symbol: pack.symbol, tint: tint)
+                    Keycap(symbol: pack.symbol)
                     Spacer()
                     Button {
                         prefs.togglePin(pack.id)
                     } label: {
                         Image(systemName: isPinned ? "pin.fill" : "pin")
-                            .foregroundStyle(isPinned ? Color.accentColor : Color.secondary)
+                            .font(.system(size: 11))
+                            .foregroundStyle(isPinned ? Theme.burgundyGlow : Theme.tertiary)
                     }
                     .buttonStyle(.plain)
                     .help(isPinned ? "Убрать из меню" : "Показывать в меню (до шести)")
                 }
                 Text(pack.name)
-                    .font(.headline)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.text)
                     .lineLimit(1)
                 Text(pack.note)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.tertiary)
                     .lineLimit(3, reservesSpace: true)
                     .multilineTextAlignment(.leading)
             }
-            .padding(12)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.055)))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.08), lineWidth: isSelected ? 2 : 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .background {
+                RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
+                    .fill(isSelected ? Theme.burgundy.opacity(0.30) : Theme.surface)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
+                    .strokeBorder(isSelected ? Theme.burgundyGlow.opacity(0.8) : Theme.hairline, lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous))
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -351,22 +554,33 @@ private struct PackCard: View {
     }
 }
 
+/// Клавиша-иконка: тёмный корпус и белая кепка, как на иконке приложения.
 private struct Keycap: View {
     let symbol: String
-    let tint: Color
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 9)
-                .fill(tint)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.black)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Theme.hairlineStrong, lineWidth: 1)
+                }
                 .frame(width: 42, height: 42)
-            RoundedRectangle(cornerRadius: 7)
-                .fill(LinearGradient(colors: [.white.opacity(0.32), .white.opacity(0.08)], startPoint: .top, endPoint: .bottom))
-                .frame(width: 32, height: 30)
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white, Color(white: 0.80)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: 28, height: 26)
                 .offset(y: -3)
+                .shadow(color: .black.opacity(0.5), radius: 2, y: 2)
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Color.black.opacity(0.75))
                 .offset(y: -3)
         }
     }
@@ -379,64 +593,68 @@ private struct BehaviorPage: View {
     @ObservedObject private var services = AppServices.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Поведение").font(.largeTitle.weight(.bold))
+        VStack(alignment: .leading, spacing: 20) {
+            PageHeader(title: "Поведение", subtitle: SettingsPage.behavior.subtitle)
 
-            Group {
-                section("Клавиши") {
-                    row("Стерео по положению клавиши", "Левые клавиши слева, правые справа", $prefs.stereo)
-                    Divider()
-                    row("Звук отпускания", "Тихий отклик, когда клавиша возвращается вверх", $prefs.release)
-                    Divider()
-                    row("Shift, Cmd и другие модификаторы", "Звучат тише обычных клавиш", $prefs.modifiers)
-                }
-                section("Мышь и трекпад") {
-                    row("Звук мыши", "Щелчок на нажатие кнопок мыши и трекпада", $prefs.clicks)
-                }
-                section("Вывод") {
-                    row("Тихо во время созвонов", "Молчит, пока любое приложение использует микрофон", $prefs.quietInCalls)
-                    Divider()
-                    row("Всегда через динамики Mac", "Убирает задержку Bluetooth-наушников", $prefs.builtInSpeakers)
-                }
-                section("Система") {
-                    row("Запускать при входе", "Tock стартует вместе с Mac", $prefs.launchAtLogin)
-                    Divider()
-                    row("Значок в Dock и Cmd+Tab", "Если выключить, Tock останется только в строке меню", $prefs.showInDock)
-                    Divider()
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Доступ к клавиатуре")
-                            Text(services.hasKeyAccess ? "Есть, клавиши слышно" : "Нет, клавиши молчат")
-                                .font(.caption)
-                                .foregroundStyle(services.hasKeyAccess ? Color.green : Color.orange)
-                        }
-                        Spacer()
-                        Button("Мониторинг ввода…") { services.openInputMonitoringPane() }
+            section("Клавиши") {
+                row("Стерео по положению клавиши", "Левые клавиши слева, правые справа", $prefs.stereo)
+                divider
+                row("Звук отпускания", "Тихий отклик, когда клавиша возвращается вверх", $prefs.release)
+                divider
+                row("Shift, Cmd и другие модификаторы", "Звучат тише обычных клавиш", $prefs.modifiers)
+            }
+            section("Мышь и трекпад") {
+                row("Звук мыши", "Щелчок на нажатие кнопок мыши и трекпада", $prefs.clicks)
+            }
+            section("Вывод") {
+                row("Тихо во время созвонов", "Молчит, пока любое приложение использует микрофон", $prefs.quietInCalls)
+                divider
+                row("Всегда через динамики Mac", "Убирает задержку Bluetooth-наушников", $prefs.builtInSpeakers)
+            }
+            section("Система") {
+                row("Запускать при входе", "Tock стартует вместе с Mac", $prefs.launchAtLogin)
+                divider
+                row("Значок в Dock и Cmd+Tab", "Если выключить, Tock останется только в строке меню", $prefs.showInDock)
+                divider
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Доступ к клавиатуре")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Theme.text)
+                        Text(services.hasKeyAccess ? "Есть, клавиши слышно" : "Нет, клавиши молчат")
+                            .font(.system(size: 11))
+                            .foregroundStyle(services.hasKeyAccess ? Color(red: 0.42, green: 0.78, blue: 0.52) : Theme.burgundyGlow)
                     }
+                    Spacer()
+                    Button("Мониторинг ввода…") { services.openInputMonitoringPane() }
+                        .buttonStyle(PillButtonStyle())
                 }
             }
         }
     }
 
+    private var divider: some View { Divider().overlay(Theme.hairline) }
+
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline).foregroundStyle(.secondary)
-            VStack(spacing: 10) { content() }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.055)))
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel(text: title)
+            VStack(alignment: .leading, spacing: 12) { content() }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassCard(padding: 16, radius: Theme.corner)
         }
     }
 
     private func row(_ title: String, _ note: String, _ value: Binding<Bool>) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(note).font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.text)
+                Text(note).font(.system(size: 11)).foregroundStyle(Theme.tertiary)
             }
-            Spacer()
+            Spacer(minLength: 10)
             Toggle("", isOn: value)
                 .labelsHidden()
                 .toggleStyle(.switch)
+                .tint(Theme.burgundy)
         }
     }
 }
@@ -450,36 +668,58 @@ private struct MascotPage: View {
     private var chosen: Accessory { Accessory(rawValue: prefs.accessory) ?? .none }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Маскот").font(.largeTitle.weight(.bold))
+        VStack(alignment: .leading, spacing: 20) {
+            PageHeader(title: "Маскот", subtitle: SettingsPage.mascot.subtitle)
 
-            HStack(alignment: .top, spacing: 24) {
-                MascotImage(pose: MascotPose(mood: .happy, accessory: chosen), height: 190)
-                    .frame(width: 170)
-                VStack(alignment: .leading, spacing: 14) {
-                    Toggle("Показывать на экране", isOn: $prefs.mascotOn)
-                        .toggleStyle(.switch)
-                    Toggle("Скорость печати под маскотом", isOn: $prefs.showSpeed)
-                        .toggleStyle(.switch)
-                    Picker("Размер", selection: $prefs.mascotScale) {
-                        Text("Маленькая").tag(0.72)
-                        Text("Средняя").tag(1.0)
-                        Text("Большая").tag(1.35)
+            if !MascotPainter.hasArt {
+                Text("В этой сборке картинки маскота не установлены: они лежат только в локальной версии, а не в публичном репозитории.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .glassCard(padding: 16, radius: Theme.cornerSmall)
+            } else {
+                HStack(alignment: .top, spacing: 24) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                            .fill(Theme.surface)
+                        MascotImage(pose: MascotPose(mood: .happy, accessory: chosen), height: 180)
+                            .padding(12)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 320)
-                    Text("Перетаскивай её мышкой, клик подмигивает, правая кнопка открывает меню. На левые клавиши она стучит левой рукой, на правые правой. От быстрой печати заводится, от Caps Lock кричит, а без дела засыпает.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+                    .frame(width: 190, height: 210)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                            .strokeBorder(Theme.hairline, lineWidth: 1)
+                    }
 
-            Text("Гардероб").font(.title3.weight(.semibold))
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 112), spacing: 12)], spacing: 12) {
-                ForEach(Accessory.allCases) { item in
-                    AccessoryCard(item: item, isUnlocked: stats.level >= item.unlockLevel, isChosen: chosen == item) {
-                        prefs.accessory = item.rawValue
+                    VStack(alignment: .leading, spacing: 14) {
+                        Toggle("Показывать на экране", isOn: $prefs.mascotOn)
+                            .toggleStyle(.switch)
+                            .tint(Theme.burgundy)
+                            .font(.system(size: 13))
+                        Toggle("Скорость печати под маскотом", isOn: $prefs.showSpeed)
+                            .toggleStyle(.switch)
+                            .tint(Theme.burgundy)
+                            .font(.system(size: 13))
+                        Picker("Размер", selection: $prefs.mascotScale) {
+                            Text("Маленькая").tag(0.72)
+                            Text("Средняя").tag(1.0)
+                            Text("Большая").tag(1.35)
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(maxWidth: 300)
+                        Text("Перетаскивай её мышкой, клик подмигивает, правая кнопка открывает меню. На левые клавиши она стучит левой рукой, на правые — правой. От быстрой печати заводится, от Caps Lock кричит, а без дела засыпает.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.tertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                SectionLabel(text: "Гардероб")
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 12)], spacing: 12) {
+                    ForEach(Accessory.allCases) { item in
+                        AccessoryCard(item: item, isUnlocked: stats.level >= item.unlockLevel, isChosen: chosen == item) {
+                            prefs.accessory = item.rawValue
+                        }
                     }
                 }
             }
@@ -495,23 +735,26 @@ private struct AccessoryCard: View {
 
     var body: some View {
         Button(action: choose) {
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 MascotImage(pose: MascotPose(mood: .calm, accessory: item), height: 84)
                     .saturation(isUnlocked ? 1 : 0)
-                    .opacity(isUnlocked ? 1 : 0.55)
-                Text(item.title).font(.callout.weight(.medium))
+                    .opacity(isUnlocked ? 1 : 0.5)
+                Text(item.title).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.text)
                 Text(isUnlocked ? " " : "С \(item.unlockLevel) уровня")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 10))
+                    .foregroundStyle(Theme.tertiary)
             }
-            .padding(10)
+            .padding(12)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.055)))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(isChosen ? Color.accentColor : Color.primary.opacity(0.08), lineWidth: isChosen ? 2 : 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .background {
+                RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
+                    .fill(isChosen ? Theme.burgundy.opacity(0.30) : Theme.surface)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
+                    .strokeBorder(isChosen ? Theme.burgundyGlow.opacity(0.8) : Theme.hairline, lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(!isUnlocked)
@@ -531,22 +774,24 @@ private struct StatsPage: View {
     }()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Статистика").font(.largeTitle.weight(.bold))
+        VStack(alignment: .leading, spacing: 20) {
+            PageHeader(title: "Статистика", subtitle: SettingsPage.stats.subtitle)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Уровень \(stats.level)").font(.title3.weight(.semibold))
+                    Text("Уровень \(stats.level)")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.text)
                     Spacer()
                     Text("\(stats.data.total.grouped) из \(Stats.xpNeeded(for: stats.level + 1).grouped) нажатий")
-                        .font(.callout)
+                        .font(.system(size: 12))
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondary)
                 }
                 ProgressView(value: stats.levelProgress)
+                    .tint(Theme.burgundyGlow)
             }
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.055)))
+            .glassCard(padding: 16, radius: Theme.corner)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                 tile("Сегодня", stats.today.keys.grouped, "нажатий")
@@ -555,23 +800,31 @@ private struct StatsPage: View {
                 tile("Дней подряд", "\(stats.streak)", "от 100 нажатий в день")
             }
 
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Последние 7 дней").font(.headline)
+            VStack(alignment: .leading, spacing: 14) {
+                SectionLabel(text: "Последние 7 дней")
                 let week = stats.lastWeek()
                 let top = max(1, week.map(\.stats.keys).max() ?? 1)
                 HStack(alignment: .bottom, spacing: 10) {
                     ForEach(week, id: \.date) { day in
                         VStack(spacing: 6) {
                             Text(day.stats.keys > 0 ? day.stats.keys.formatted(.number.notation(.compactName).locale(Locale(identifier: "ru_RU"))) : "")
-                                .font(.caption2)
+                                .font(.system(size: 10))
                                 .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                            RoundedRectangle(cornerRadius: 5)
-                                .fill(Color.accentColor.opacity(day.stats.keys > 0 ? 0.85 : 0.15))
+                                .foregroundStyle(Theme.tertiary)
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(
+                                    LinearGradient(
+                                        colors: day.stats.keys > 0
+                                            ? [Theme.burgundyGlow.opacity(0.95), Theme.burgundy]
+                                            : [Theme.surfaceHigh, Theme.surfaceHigh],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
                                 .frame(height: max(5, 130 * CGFloat(day.stats.keys) / CGFloat(top)))
                             Text(weekday.string(from: day.date))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: 10))
+                                .foregroundStyle(Theme.tertiary)
                         }
                         .frame(maxWidth: .infinity)
                         .help(day.stats.bestCPM > 0 ? "Лучшая скорость: \(day.stats.bestCPM) зн/мин" : "Скорость не замерялась")
@@ -579,23 +832,26 @@ private struct StatsPage: View {
                 }
                 .frame(height: 170, alignment: .bottom)
             }
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.055)))
+            .glassCard(padding: 18, radius: Theme.corner)
 
             Text("Хранятся только счётчики нажатий и скорость, на этом Mac. Что именно ты печатаешь, не записывается.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.tertiary)
         }
     }
 
     private func tile(_ title: String, _ value: String, _ unit: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.callout).foregroundStyle(.secondary)
-            Text(value).font(.title.weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(unit).font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.tertiary)
+            Text(value)
+                .font(.system(size: 24, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(unit).font(.system(size: 10)).foregroundStyle(Theme.tertiary)
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.055)))
+        .glassCard(padding: 16, radius: Theme.cornerSmall)
     }
 }

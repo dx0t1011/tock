@@ -14,10 +14,8 @@ struct RawBank {
 }
 
 enum PackGroup: String, CaseIterable {
-    case recorded = "Настоящие записи"
-    case keyboards = "Клавиатуры"
-    case fun = "Весёлые"
-    case custom = "Свои"
+    case recorded = "Клавиатуры"
+    case custom = "Свои паки"
 }
 
 struct PackInfo: Identifiable {
@@ -29,6 +27,10 @@ struct PackInfo: Identifiable {
     let tint: (r: Double, g: Double, b: Double)
     var musical = false
     let make: () -> RawBank
+    /// Клавиатура, к которой относится запись. Варианты одной клавиатуры делят это имя.
+    var family: String = ""
+    /// Название варианта записи внутри клавиатуры: Creamy, Clacky, Stock.
+    var variant: String? = nil
 }
 
 // MARK: - Модель механической клавиши
@@ -406,93 +408,8 @@ private func drumsBank() -> RawBank {
 enum PackCatalog {
     static let defaultID = "rainy75"
 
-    static let builtIn: [PackInfo] = [
-        PackInfo(id: "deep", name: "Глубокий", note: "Тяжёлый низкий стук кастомной клавиатуры", group: .keyboards, symbol: "circle.bottomhalf.filled", tint: (0.36, 0.33, 0.62), make: {
-            keyboard(seed: 1, KeyModel(
-                modes: [(205, 1, 0.034), (335, 0.7, 0.024), (610, 0.34, 0.014), (1140, 0.12, 0.007)],
-                tick: (0.22, 500, 2600, 0.0016), bottom: (0.0048, 1), soften: 5200, room: 0.17
-            ))
-        }),
-        PackInfo(id: "creamy", name: "Кремовый", note: "Гладкий, мягкий, без острых краёв", group: .keyboards, symbol: "drop.halffull", tint: (0.86, 0.68, 0.46), make: {
-            keyboard(seed: 2, KeyModel(
-                modes: [(380, 1, 0.024), (640, 0.62, 0.018), (1210, 0.28, 0.01), (2380, 0.1, 0.006)],
-                tick: (0.3, 700, 4200, 0.0014), bottom: (0.0052, 0.9), soften: 6200, room: 0.15
-            ))
-        }),
-        PackInfo(id: "clicky", name: "Кликер", note: "Звонкий щелчок синих свитчей", group: .keyboards, symbol: "bolt.fill", tint: (0.2, 0.5, 0.92), make: {
-            keyboard(seed: 3, KeyModel(
-                modes: [(720, 0.5, 0.012), (1510, 0.6, 0.009), (3280, 0.55, 0.006)],
-                tick: (0.95, 2200, 9000, 0.0009), bottom: (0.0125, 0.8), room: 0.12
-            ))
-        }),
-        PackInfo(id: "hush", name: "Шёпот", note: "Почти неслышный, для ночи", group: .keyboards, symbol: "moon.fill", tint: (0.38, 0.44, 0.56), make: {
-            keyboard(seed: 4, KeyModel(
-                modes: [(255, 1, 0.012), (470, 0.6, 0.009), (880, 0.2, 0.005)],
-                tick: (0.08, 300, 1400, 0.0016), bottom: (0.004, 0.75), soften: 1900, attack: 0.0012, room: 0.08, level: 0.5
-            ))
-        }),
-        PackInfo(id: "laptop", name: "Ноутбук", note: "Сухой пластиковый тик ножниц", group: .keyboards, symbol: "laptopcomputer", tint: (0.5, 0.55, 0.6), make: {
-            keyboard(seed: 5, KeyModel(
-                modes: [(880, 1, 0.009), (1720, 0.7, 0.006), (3200, 0.32, 0.004)],
-                tick: (0.45, 1400, 7000, 0.0009), bottom: (0.0028, 0.85), room: 0.07, level: 0.8
-            ))
-        }),
-        PackInfo(id: "membrane", name: "Мембрана", note: "Глухая резинка офисной клавиатуры", group: .keyboards, symbol: "rectangle.compress.vertical", tint: (0.45, 0.42, 0.4), make: {
-            keyboard(seed: 6, KeyModel(
-                modes: [(320, 1, 0.018), (545, 0.68, 0.014), (910, 0.3, 0.009)],
-                tick: (0.14, 500, 2200, 0.0034), bottom: (0.007, 0.8), soften: 3000, attack: 0.002, room: 0.09, level: 0.85
-            ))
-        }),
-        PackInfo(id: "spring", name: "Пружина", note: "Лязг и пружинный звон из 80-х", group: .keyboards, symbol: "tornado", tint: (0.68, 0.6, 0.42), make: {
-            keyboard(seed: 7, KeyModel(
-                modes: [(1120, 1, 0.012), (2280, 0.72, 0.008), (540, 0.5, 0.018)],
-                tick: (0.75, 1600, 8200, 0.0013), bottom: (0.0085, 1),
-                ring: [(4180, 0.1, 0.05), (6120, 0.06, 0.036)], room: 0.18
-            ))
-        }),
-        PackInfo(id: "metal", name: "Алюминий", note: "Металлический корпус с лёгким звоном", group: .keyboards, symbol: "cube.fill", tint: (0.55, 0.66, 0.72), make: {
-            keyboard(seed: 8, KeyModel(
-                modes: [(415, 1, 0.02), (760, 0.7, 0.014), (1480, 0.3, 0.008)],
-                tick: (0.4, 900, 5600, 0.0012), bottom: (0.0052, 1),
-                ring: [(2930, 0.07, 0.07), (4420, 0.05, 0.05), (5640, 0.03, 0.04)], room: 0.16
-            ))
-        }),
-        PackInfo(id: "vintage", name: "Винтаж", note: "Бежевый терминал с полым корпусом", group: .keyboards, symbol: "desktopcomputer", tint: (0.76, 0.7, 0.56), make: {
-            keyboard(seed: 9, KeyModel(
-                modes: [(235, 0.7, 0.026), (520, 1, 0.016), (1040, 0.6, 0.011), (2100, 0.3, 0.007)],
-                tick: (0.55, 1100, 6000, 0.0013), bottom: (0.0066, 0.95), room: 0.24
-            ))
-        }),
-        PackInfo(id: "pillow", name: "Подушка", note: "Мягкий хлопок, как по маршмеллоу", group: .keyboards, symbol: "cloud.fill", tint: (0.72, 0.62, 0.8), make: {
-            keyboard(seed: 10, KeyModel(
-                modes: [(150, 1, 0.03), (262, 0.7, 0.022), (425, 0.3, 0.012)],
-                tick: (0.06, 300, 1100, 0.0024), bottom: (0.006, 0.9), soften: 1500, attack: 0.0026, room: 0.12, level: 0.72
-            ))
-        }),
-
-        PackInfo(id: "typewriter", name: "Машинка", note: "Печатная: удар литеры, звонок и каретка на Enter", group: .fun, symbol: "doc.text.fill", tint: (0.42, 0.36, 0.32), make: typewriterBank),
-        PackInfo(id: "chip", name: "8-бит", note: "Приставочные писки. Умеет играть мелодии", group: .fun, symbol: "gamecontroller.fill", tint: (0.3, 0.72, 0.42), musical: true, make: {
-            musical(seed: 201, note: chip) { rng in
-                var t = Tone(0.04)
-                t.pulse(f: 1760, a: 0.5, length: 0.03)
-                return t.finished(level: 0.5)
-            }
-        }),
-        PackInfo(id: "bubbles", name: "Пузыри", note: "Каждая клавиша — буль", group: .fun, symbol: "bubbles.and.sparkles.fill", tint: (0.3, 0.68, 0.9), make: bubblesBank),
-        PackInfo(id: "piano", name: "Пианино", note: "Клавиатура становится инструментом", group: .fun, symbol: "pianokeys", tint: (0.2, 0.2, 0.24), musical: true, make: {
-            musical(seed: 202, note: piano, click: softTick)
-        }),
-        PackInfo(id: "kalimba", name: "Калимба", note: "Тёплые металлические язычки", group: .fun, symbol: "music.note", tint: (0.84, 0.5, 0.3), musical: true, make: {
-            musical(seed: 203, note: kalimba, click: softTick)
-        }),
-        PackInfo(id: "marimba", name: "Маримба", note: "Деревянные пластины, мягкий стук", group: .fun, symbol: "music.quarternote.3", tint: (0.62, 0.38, 0.22), musical: true, make: {
-            musical(seed: 204, note: marimba, click: softTick)
-        }),
-        PackInfo(id: "rain", name: "Дождь", note: "Капли, а на Enter целая лужа", group: .fun, symbol: "cloud.rain.fill", tint: (0.36, 0.56, 0.76), make: rainBank),
-        PackInfo(id: "glass", name: "Стекло", note: "Лёгкий звон бокалов", group: .fun, symbol: "wineglass.fill", tint: (0.5, 0.78, 0.8), make: glassBank),
-        PackInfo(id: "laser", name: "Лазер", note: "Пиу-пиу на каждую букву", group: .fun, symbol: "sparkle", tint: (0.86, 0.26, 0.5), make: laserBank),
-        PackInfo(id: "drums", name: "Барабаны", note: "Хэты на буквах, бочка на пробеле, снейр на Enter", group: .fun, symbol: "circle.circle.fill", tint: (0.82, 0.3, 0.26), make: drumsBank),
-    ]
+    /// Синтезированных паков больше нет: звучат только реальные записи клавиатур.
+    static let builtIn: [PackInfo] = []
 }
 
 /// Короткая фанфара на новый уровень и рекорд.

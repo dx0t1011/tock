@@ -11,10 +11,29 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Tock"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-cp -R Resources/Packs "$APP/Contents/Resources/Packs"
-cp -R Resources/Mascot "$APP/Contents/Resources/Mascot"
-if [ -f "/Users/mishkaskill2007/Desktop/Klats/build/Klats.app/Contents/Resources/AppIcon.icns" ]; then
-  cp "/Users/mishkaskill2007/Desktop/Klats/build/Klats.app/Contents/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+
+# Паки клавиатур
+if [ -d Resources/Packs ]; then
+  cp -R Resources/Packs "$APP/Contents/Resources/Packs"
+fi
+
+# Картинки маскота — только локальная сборка, в публичный репозиторий не попадают
+if [ -d Resources/Mascot ]; then
+  cp -R Resources/Mascot "$APP/Contents/Resources/Mascot"
+fi
+
+# Иконка собирается из AppIcon.png, внешние файлы не нужны
+if [ -f Resources/AppIcon.icns ]; then
+  cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+else
+  ICONSET=$(mktemp -d)/Tock.iconset
+  mkdir -p "$ICONSET"
+  for size in 16 32 128 256 512; do
+    sips -z $size $size Resources/AppIcon.png --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+    sips -z $((size * 2)) $((size * 2)) Resources/AppIcon.png --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+  done
+  iconutil -c icns "$ICONSET" -o Resources/AppIcon.icns
+  cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 fi
 
 codesign --force --sign - --identifier io.github.dx0t1011.tock \
@@ -23,7 +42,10 @@ echo "built $PWD/$APP"
 
 if [[ "${1:-}" == "--install" ]]; then
   pkill -x Tock || true
+  sleep 1
   rm -rf /Applications/Tock.app
   cp -R "$APP" /Applications/Tock.app
+  /usr/bin/codesign --verify --deep --strict /Applications/Tock.app
+  touch /Applications/Tock.app
   echo "installed /Applications/Tock.app"
 fi

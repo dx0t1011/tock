@@ -17,23 +17,32 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         item.button?.image = StatusMenu.icon(isOn: Prefs.shared.soundOn)
     }
 
-    /// Крестовина свича в корпусе. Шаблонный значок сам подстраивается под тему меню.
+    /// Клавиша в профиль: тот же силуэт, что на иконке приложения.
+    /// Шаблонный значок сам подстраивается под тему меню.
     static func icon(isOn: Bool) -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
             NSColor.black.setFill()
             NSColor.black.setStroke()
 
-            let housing = NSBezierPath(roundedRect: NSRect(x: 2, y: 2, width: 14, height: 14), xRadius: 4, yRadius: 4)
-            let stem = NSBezierPath(roundedRect: NSRect(x: 7.6, y: 4.8, width: 2.8, height: 8.4), xRadius: 0.8, yRadius: 0.8)
-            stem.append(NSBezierPath(roundedRect: NSRect(x: 4.8, y: 7.6, width: 8.4, height: 2.8), xRadius: 0.8, yRadius: 0.8))
+            let body = NSBezierPath(
+                roundedRect: NSRect(x: 1.5, y: 1.5, width: 15, height: 15),
+                xRadius: 4,
+                yRadius: 4
+            )
+            let cap = NSBezierPath(
+                roundedRect: NSRect(x: 5, y: 5.5, width: 8, height: 7),
+                xRadius: 2,
+                yRadius: 2
+            )
+
             if isOn {
-                housing.fill()
+                body.fill()
                 NSGraphicsContext.current?.compositingOperation = .destinationOut
-                stem.fill()
+                cap.fill()
             } else {
-                housing.lineWidth = 1.4
-                housing.stroke()
-                stem.fill()
+                body.lineWidth = 1.4
+                body.stroke()
+                cap.fill()
             }
             return true
         }
