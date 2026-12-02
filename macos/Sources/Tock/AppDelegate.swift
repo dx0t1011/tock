@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AudioOut.shared.setup(preferBuiltIn: prefs.builtInSpeakers)
         services.director.setTune(prefs.tuneID)
         SoundLibrary.shared.reloadCustom()
+        SoundLibrary.shared.healSelection()
         SoundLibrary.shared.select(prefs.packID)
 
         Stats.shared.onLevelUp = { MascotController.shared.levelUp($0) }

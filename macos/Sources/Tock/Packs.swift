@@ -33,6 +33,14 @@ struct PackInfo: Identifiable {
     var variant: String? = nil
 }
 
+extension PackInfo {
+    /// Подпись для меню: клавиатура и вариант записи.
+    var displayName: String {
+        guard let variant, !variant.isEmpty, !family.isEmpty else { return name }
+        return "\(family) · \(variant)"
+    }
+}
+
 // MARK: - Модель механической клавиши
 
 struct KeyModel {

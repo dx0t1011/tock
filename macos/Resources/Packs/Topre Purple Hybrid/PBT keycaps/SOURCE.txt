@@ -1,0 +1,11 @@
+ПАК: Topre Purple Hybrid — PBT
+Клавиатура: Topre Purple Hybrid
+Вариант: PBT keycaps
+Автор записи: Mechvibes (Hải Nguyễn)
+Лицензия: MIT
+Источник: https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/topre-purple-hybrid-pbt
+Скачано: 2026-12-02
+Файлов: 4
+Размер: 1.56 MB
+Примечание: Электроёмкостный Topre 45g/PBT — эталон «thock».
+ОГОВОРКА: в библиотеке mechvibes.com та же запись опубликована как «Personal use»; здесь используется MIT-лицензия репозитория Mechvibes (файл LICENSE-MIT.txt). Если нужна 100% чистая цепочка прав — этот пак стоит заменить/исключить.

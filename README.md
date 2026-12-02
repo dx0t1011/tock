@@ -25,7 +25,9 @@ Use **Sounds** to audition packs, set volume, select an output or import a folde
 
 **Silence** mutes protected input and foreground apps in the list. macOS also checks mirrored displays and, on 14.2+, active audio input. Windows checks password controls exposed by UI Automation, remote sessions and presentation mode. For an unreported browser tab share, add the browser to the list. **About** lists pack authors and restores default settings.
 
-The nine built-in packs are credited in [CREDITS.md](CREDITS.md). Spring resonance is synthesized. The original bucklespring recordings are not bundled.
+Tock ships ten keyboards and fifteen variants, all of them real recordings: Rainy 75, Cherry MX Blue, Black, Brown and Red (ABS and PBT keycaps each), Topre Purple Hybrid, Everglide Oreo (two takes), NovelKeys Cream, Aula F75 and MAD60 HE. Variants live inside their keyboard card, so the list stays short. Everyone is credited in [CREDITS.md](CREDITS.md) with author, license and source; every pack folder keeps its own license file. Packs marked "personal use" upstream are not included, and nothing is synthesized.
+
+The interface follows a dark matte-glass language with a single burgundy accent (#6D001A). The mascot is part of the local build only: its art is not in this repository, so a public build simply has no mascot.
 
 ## Uninstall
 

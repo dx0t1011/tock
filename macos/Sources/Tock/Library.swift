@@ -13,6 +13,10 @@ final class SoundLibrary: ObservableObject {
 
     let fanfareSample = Sample(fanfare())
 
+    init() {
+        healSelection()
+    }
+
     func currentBank() -> Bank? {
         lock.lock()
         defer { lock.unlock() }
@@ -46,5 +50,15 @@ final class SoundLibrary: ObservableObject {
 
     func reloadCustom() {
         packs = CustomPacks.bundled() + PackCatalog.builtIn + CustomPacks.scan()
+        healSelection()
+    }
+
+    /// Пак могли удалить или переименовать: тогда возвращаемся к первой клавиатуре.
+    func healSelection() {
+        let id = Prefs.shared.packID
+        if info(id) == nil, let fallback = packs.first(where: { $0.group == .recorded })?.id ?? packs.first?.id {
+            Prefs.shared.packID = fallback
+            select(fallback)
+        }
     }
 }

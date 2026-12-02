@@ -45,7 +45,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         if let page { selection.page = page }
         if window == nil {
             let created = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 900, height: 660),
+                contentRect: NSRect(x: 0, y: 0, width: 900, height: 720),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                 backing: .buffered,
                 defer: false
@@ -54,7 +54,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
             created.titlebarAppearsTransparent = true
             created.titleVisibility = .hidden
             created.isReleasedWhenClosed = false
-            created.minSize = NSSize(width: 780, height: 540)
+            created.minSize = NSSize(width: 780, height: 600)
             created.backgroundColor = Theme.windowBackground
             created.appearance = NSAppearance(named: .darkAqua)
             created.contentView = NSHostingView(rootView: SettingsRoot(selection: selection))
@@ -92,7 +92,7 @@ struct SettingsRoot: View {
             }
             .background(Theme.black)
         }
-        .frame(minWidth: 780, minHeight: 540)
+        .frame(minWidth: 780, minHeight: 600)
         .background(Theme.black)
         .accentColor(Theme.burgundy)
         .preferredColorScheme(.dark)
@@ -423,7 +423,7 @@ private struct FamilyCard: View {
             }
         }
         .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background {
             RoundedRectangle(cornerRadius: Theme.cornerSmall, style: .continuous)
                 .fill(current != nil ? Theme.burgundy.opacity(0.22) : Theme.surface)
@@ -700,13 +700,20 @@ private struct MascotPage: View {
                             .toggleStyle(.switch)
                             .tint(Theme.burgundy)
                             .font(.system(size: 13))
-                        Picker("Размер", selection: $prefs.mascotScale) {
-                            Text("Маленькая").tag(0.72)
-                            Text("Средняя").tag(1.0)
-                            Text("Большая").tag(1.35)
+                        HStack(spacing: 12) {
+                            Text("Размер")
+                                .font(.system(size: 13))
+                                .foregroundStyle(Theme.text)
+                                .fixedSize()
+                            Picker("", selection: $prefs.mascotScale) {
+                                Text("Маленькая").tag(0.72)
+                                Text("Средняя").tag(1.0)
+                                Text("Большая").tag(1.35)
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.segmented)
+                            .frame(width: 260)
                         }
-                        .pickerStyle(.segmented)
-                        .frame(maxWidth: 300)
                         Text("Перетаскивай её мышкой, клик подмигивает, правая кнопка открывает меню. На левые клавиши она стучит левой рукой, на правые — правой. От быстрой печати заводится, от Caps Lock кричит, а без дела засыпает.")
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.tertiary)

@@ -88,7 +88,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
         for id in prefs.pinned {
             if let pack = library.info(id) {
-                add(pack.name, action: #selector(pickPack(_:)), checked: pack.id == prefs.packID, represented: pack.id)
+                add(pack.displayName, action: #selector(pickPack(_:)), checked: pack.id == prefs.packID, represented: pack.id)
             }
         }
 
@@ -100,7 +100,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             if submenu.numberOfItems > 0 { submenu.addItem(.separator()) }
             submenu.addItem(NSMenuItem.sectionHeader(title: group.rawValue))
             for pack in packs {
-                add(pack.name, action: #selector(pickPack(_:)), checked: pack.id == prefs.packID, to: submenu, represented: pack.id)
+                add(pack.displayName, action: #selector(pickPack(_:)), checked: pack.id == prefs.packID, to: submenu, represented: pack.id)
             }
         }
         all.submenu = submenu

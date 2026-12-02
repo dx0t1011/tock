@@ -1,0 +1,11 @@
+ПАК: Cherry MX Brown — PBT
+Клавиатура: Cherry MX Brown
+Вариант: PBT keycaps
+Автор записи: Mechvibes (Hải Nguyễn)
+Лицензия: MIT
+Источник: https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/cherrymx-brown-pbt
+Скачано: 2026-12-02
+Файлов: 4
+Размер: 1.88 MB
+Примечание: PBT-версия MX Brown.
+ОГОВОРКА: в библиотеке mechvibes.com те же записи опубликованы как «Personal use»; здесь используется MIT-лицензия репозитория Mechvibes (LICENSE-MIT.txt). Если нужна безупречная цепочка прав — проверьте/исключите этот пак.

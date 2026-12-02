@@ -1,0 +1,320 @@
+{
+  "config_version": "2",
+  "name": "CherryMX Blue - PBT keycaps",
+  "author": "Mechvibes",
+  "audio_file": "key-083.wav",
+  "definitions": {
+    "AltLeft": {
+      "audio_file": "key-000.wav"
+    },
+    "AltRight": {
+      "audio_file": "key-001.wav"
+    },
+    "ArrowDown": {
+      "audio_file": "key-002.wav"
+    },
+    "ArrowLeft": {
+      "audio_file": "key-003.wav"
+    },
+    "ArrowRight": {
+      "audio_file": "key-004.wav"
+    },
+    "ArrowUp": {
+      "audio_file": "key-005.wav"
+    },
+    "Backquote": {
+      "audio_file": "key-006.wav"
+    },
+    "Backslash": {
+      "audio_file": "key-007.wav"
+    },
+    "Backspace": {
+      "audio_file": "key-008.wav"
+    },
+    "BracketLeft": {
+      "audio_file": "key-009.wav"
+    },
+    "BracketRight": {
+      "audio_file": "key-010.wav"
+    },
+    "CapsLock": {
+      "audio_file": "key-011.wav"
+    },
+    "Comma": {
+      "audio_file": "key-012.wav"
+    },
+    "ContextMenu": {
+      "audio_file": "key-013.wav"
+    },
+    "ControlLeft": {
+      "audio_file": "key-014.wav"
+    },
+    "ControlRight": {
+      "audio_file": "key-013.wav"
+    },
+    "Delete": {
+      "audio_file": "key-015.wav"
+    },
+    "Digit0": {
+      "audio_file": "key-016.wav"
+    },
+    "Digit1": {
+      "audio_file": "key-017.wav"
+    },
+    "Digit2": {
+      "audio_file": "key-018.wav"
+    },
+    "Digit3": {
+      "audio_file": "key-019.wav"
+    },
+    "Digit4": {
+      "audio_file": "key-020.wav"
+    },
+    "Digit5": {
+      "audio_file": "key-021.wav"
+    },
+    "Digit6": {
+      "audio_file": "key-022.wav"
+    },
+    "Digit7": {
+      "audio_file": "key-023.wav"
+    },
+    "Digit8": {
+      "audio_file": "key-024.wav"
+    },
+    "Digit9": {
+      "audio_file": "key-025.wav"
+    },
+    "End": {
+      "audio_file": "key-026.wav"
+    },
+    "Enter": {
+      "audio_file": "key-027.wav"
+    },
+    "Equal": {
+      "audio_file": "key-028.wav"
+    },
+    "Escape": {
+      "audio_file": "key-029.wav"
+    },
+    "F1": {
+      "audio_file": "key-030.wav"
+    },
+    "F10": {
+      "audio_file": "key-031.wav"
+    },
+    "F11": {
+      "audio_file": "key-032.wav"
+    },
+    "F12": {
+      "audio_file": "key-033.wav"
+    },
+    "F2": {
+      "audio_file": "key-034.wav"
+    },
+    "F3": {
+      "audio_file": "key-035.wav"
+    },
+    "F4": {
+      "audio_file": "key-036.wav"
+    },
+    "F5": {
+      "audio_file": "key-037.wav"
+    },
+    "F6": {
+      "audio_file": "key-038.wav"
+    },
+    "F7": {
+      "audio_file": "key-039.wav"
+    },
+    "F8": {
+      "audio_file": "key-040.wav"
+    },
+    "F9": {
+      "audio_file": "key-041.wav"
+    },
+    "Home": {
+      "audio_file": "key-042.wav"
+    },
+    "Insert": {
+      "audio_file": "key-043.wav"
+    },
+    "KeyA": {
+      "audio_file": "key-044.wav"
+    },
+    "KeyB": {
+      "audio_file": "key-045.wav"
+    },
+    "KeyC": {
+      "audio_file": "key-046.wav"
+    },
+    "KeyD": {
+      "audio_file": "key-047.wav"
+    },
+    "KeyE": {
+      "audio_file": "key-048.wav"
+    },
+    "KeyF": {
+      "audio_file": "key-049.wav"
+    },
+    "KeyG": {
+      "audio_file": "key-050.wav"
+    },
+    "KeyH": {
+      "audio_file": "key-051.wav"
+    },
+    "KeyI": {
+      "audio_file": "key-052.wav"
+    },
+    "KeyJ": {
+      "audio_file": "key-053.wav"
+    },
+    "KeyK": {
+      "audio_file": "key-054.wav"
+    },
+    "KeyL": {
+      "audio_file": "key-054.wav"
+    },
+    "KeyM": {
+      "audio_file": "key-055.wav"
+    },
+    "KeyN": {
+      "audio_file": "key-056.wav"
+    },
+    "KeyO": {
+      "audio_file": "key-057.wav"
+    },
+    "KeyP": {
+      "audio_file": "key-058.wav"
+    },
+    "KeyQ": {
+      "audio_file": "key-059.wav"
+    },
+    "KeyR": {
+      "audio_file": "key-060.wav"
+    },
+    "KeyS": {
+      "audio_file": "key-061.wav"
+    },
+    "KeyT": {
+      "audio_file": "key-062.wav"
+    },
+    "KeyU": {
+      "audio_file": "key-063.wav"
+    },
+    "KeyV": {
+      "audio_file": "key-064.wav"
+    },
+    "KeyW": {
+      "audio_file": "key-065.wav"
+    },
+    "KeyX": {
+      "audio_file": "key-066.wav"
+    },
+    "KeyY": {
+      "audio_file": "key-067.wav"
+    },
+    "KeyZ": {
+      "audio_file": "key-068.wav"
+    },
+    "MetaLeft": {
+      "audio_file": "key-069.wav"
+    },
+    "MetaRight": {
+      "audio_file": "key-070.wav"
+    },
+    "Minus": {
+      "audio_file": "key-071.wav"
+    },
+    "NumLock": {
+      "audio_file": "key-072.wav"
+    },
+    "Numpad0": {
+      "audio_file": "key-073.wav"
+    },
+    "Numpad1": {
+      "audio_file": "key-003.wav"
+    },
+    "Numpad2": {
+      "audio_file": "key-002.wav"
+    },
+    "Numpad3": {
+      "audio_file": "key-004.wav"
+    },
+    "Numpad4": {
+      "audio_file": "key-015.wav"
+    },
+    "Numpad5": {
+      "audio_file": "key-026.wav"
+    },
+    "Numpad6": {
+      "audio_file": "key-074.wav"
+    },
+    "Numpad7": {
+      "audio_file": "key-043.wav"
+    },
+    "Numpad8": {
+      "audio_file": "key-042.wav"
+    },
+    "Numpad9": {
+      "audio_file": "key-075.wav"
+    },
+    "NumpadAdd": {
+      "audio_file": "key-008.wav"
+    },
+    "NumpadDecimal": {
+      "audio_file": "key-005.wav"
+    },
+    "NumpadDivide": {
+      "audio_file": "key-076.wav"
+    },
+    "NumpadEnter": {
+      "audio_file": "key-027.wav"
+    },
+    "NumpadMultiply": {
+      "audio_file": "key-077.wav"
+    },
+    "NumpadSubtract": {
+      "audio_file": "key-071.wav"
+    },
+    "PageDown": {
+      "audio_file": "key-074.wav"
+    },
+    "PageUp": {
+      "audio_file": "key-075.wav"
+    },
+    "Pause": {
+      "audio_file": "key-077.wav"
+    },
+    "Period": {
+      "audio_file": "key-078.wav"
+    },
+    "PrintScreen": {
+      "audio_file": "key-072.wav"
+    },
+    "Quote": {
+      "audio_file": "key-079.wav"
+    },
+    "ScrollLock": {
+      "audio_file": "key-076.wav"
+    },
+    "Semicolon": {
+      "audio_file": "key-080.wav"
+    },
+    "ShiftLeft": {
+      "audio_file": "key-081.wav"
+    },
+    "ShiftRight": {
+      "audio_file": "key-073.wav"
+    },
+    "Slash": {
+      "audio_file": "key-082.wav"
+    },
+    "Space": {
+      "audio_file": "key-083.wav"
+    },
+    "Tab": {
+      "audio_file": "key-084.wav"
+    }
+  }
+}

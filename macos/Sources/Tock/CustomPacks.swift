@@ -47,9 +47,14 @@ enum CustomPacks {
     /// Встроенные записи: папка клавиатуры, внутри — либо файлы, либо папки-варианты.
     static func bundled() -> [PackInfo] {
         guard let root = bundledRoot else { return [] }
+        // Сначала клавиатура пользователя, дальше по алфавиту.
+        let preferred = ["Rainy 75"]
+        func rank(_ name: String) -> (Int, String) {
+            (preferred.firstIndex(of: name) ?? preferred.count, name)
+        }
         let families = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]))?
             .filter { isFolder($0) }
-            .sorted { $0.lastPathComponent < $1.lastPathComponent } ?? []
+            .sorted { rank($0.lastPathComponent) < rank($1.lastPathComponent) } ?? []
 
         var packs: [PackInfo] = []
         for family in families {
@@ -97,21 +102,39 @@ enum CustomPacks {
         (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
     }
 
-    /// Подпись: автор, лицензия и число файлов.
+    /// Подпись: автор и лицензия записи.
     private static func credit(folder: URL, count: Int) -> String {
         var parts: [String] = []
-        if let config = mechvibesConfig(in: folder), let author = config["author"] as? String, !author.isEmpty {
+        if let config = mechvibesConfig(in: folder),
+           let author = config["author"] as? String,
+           !author.isEmpty {
             parts.append("Автор: \(author)")
         }
-        let license = (try? String(contentsOf: folder.appendingPathComponent("LICENSE.txt"), encoding: .utf8)) ?? ""
-        for line in license.split(separator: "\n") {
-            if line.lowercased().contains("license") || line.lowercased().contains("cc0") || line.lowercased().contains("cc by") {
-                parts.append(line.trimmingCharacters(in: .whitespaces))
-                break
+        if let line = licenseLine(in: folder) {
+            parts.append(line)
+        }
+        if parts.isEmpty {
+            parts.append("Живая запись, файлов: \(count)")
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Строка про лицензию из LICENSE.txt или CREDITS.txt рядом с записью.
+    private static func licenseLine(in folder: URL) -> String? {
+        for name in ["LICENSE.txt", "LICENSE-MIT.txt", "CREDITS.txt"] {
+            guard let text = try? String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8) else { continue }
+            for raw in text.split(separator: "\n") {
+                let line = raw.trimmingCharacters(in: .whitespaces)
+                let lower = line.lowercased()
+                if lower.contains("лиценз") || lower.contains("license") || lower.contains("cc0") || lower.contains("cc by") {
+                    let compact = line.replacingOccurrences(of: "Лицензия:", with: "")
+                        .replacingOccurrences(of: "License:", with: "")
+                        .trimmingCharacters(in: .whitespaces)
+                    return String(compact.prefix(46))
+                }
             }
         }
-        if parts.isEmpty { parts.append("Живая запись") }
-        return parts.joined(separator: " · ")
+        return nil
     }
 
     static func scan() -> [PackInfo] {
@@ -227,42 +250,115 @@ enum CustomPacks {
     /// Формат Mechvibes: один файл и разметка в миллисекундах. Версия 2 размечает по имени клавиши
     /// и задаёт [начало, конец], первая — по скан-коду и задаёт [начало, длительность].
     private static func loadMechvibes(_ config: [String: Any], folder: URL) -> RawBank? {
-        guard let name = (config["audio_file"] ?? config["sound"]) as? String,
-              let audio = decode(folder.appendingPathComponent((name as NSString).lastPathComponent), maxSeconds: 300) else { return nil }
+        guard let definitions = config["definitions"] as? [String: [String: Any]] else {
+            return loadV1(config, folder: folder)
+        }
 
-        var down: [String: [Double]] = [:]
-        var up: [[Double]] = []
-        if let definitions = config["definitions"] as? [String: [String: Any]] {
-            for (code, definition) in definitions {
-                guard let timing = definition["timing"] as? [[Double]], let first = timing.first, first.count == 2 else { continue }
-                down[code] = first
-                if timing.count > 1, timing[1].count == 2, timing[1] != first { up.append(timing[1]) }
+        // Пак V2: либо один файл с таймингами, либо отдельный файл на клавишу.
+        var fileCache: [String: [Float]] = [:]
+        func sample(_ file: String) -> [Float]? {
+            let key = (file as NSString).lastPathComponent
+            if let cached = fileCache[key] { return cached }
+            guard let audio = decode(folder.appendingPathComponent(key), maxSeconds: 60) else { return nil }
+            let ready = prepared(audio)
+            fileCache[key] = ready
+            return ready
+        }
+
+        let sharedName = (config["audio_file"] ?? config["sound"]) as? String
+        let sharedAudio = sharedName.flatMap { name -> [Float]? in
+            decode(folder.appendingPathComponent((name as NSString).lastPathComponent), maxSeconds: 300)
+        }
+
+        func cut(_ range: [Double]) -> [Float]? {
+            guard let audio = sharedAudio else { return nil }
+            let start = max(0, Int(range[0] * Double(SR) / 1000))
+            let end = min(audio.count, Int(range[1] * Double(SR) / 1000))
+            guard start < end else { return nil }
+            let ready = prepared(Array(audio[start..<end]))
+            return ready.count > 2 ? ready : nil
+        }
+
+        // Ключ дедупликации: один и тот же отрезок записи не должен звучать дважды.
+        func identify(_ definition: [String: Any]) -> String? {
+            if let file = definition["audio_file"] as? String { return "f:" + file }
+            if let timing = definition["timing"] as? [[Double]], let first = timing.first, first.count == 2 {
+                return "t:\(first[0])-\(first[1])"
             }
-        } else if let defines = config["defines"] as? [String: Any] {
+            return nil
+        }
+
+        func take(_ definition: [String: Any]) -> [Float]? {
+            if let file = definition["audio_file"] as? String { return sample(file) }
+            guard let timing = definition["timing"] as? [[Double]], let first = timing.first else { return nil }
+            return cut(first)
+        }
+
+        var values: [String: [Float]] = [:]
+        var seen: Set<String> = []
+        var keys: [[Float]] = []
+        var space: [Float]?
+        var enter: [Float]?
+        var delete: [Float]?
+        var release: [[Float]] = []
+
+        let order = definitions.keys.sorted()
+        for code in order {
+            guard let definition = definitions[code], let value = take(definition) else { continue }
+            values[code] = value
+            if code == "Space" || code == "57" { space = value }
+            if code == "Enter" || code == "28" { enter = value }
+            if code == "Backspace" || code == "14" { delete = value }
+            if let identity = identify(definition), !seen.contains(identity) {
+                seen.insert(identity)
+                keys.append(value)
+            }
+            if let timing = definition["timing"] as? [[Double]], timing.count > 1, sharedAudio != nil,
+               timing[1].count == 2, timing[1] != timing[0], let value = cut(timing[1]) {
+                release.append(value)
+            }
+        }
+
+        guard let first = values.values.first else { return nil }
+        var rng = RNG(seed: 400)
+        return RawBank(
+            keys: keys.isEmpty ? [first] : keys,
+            release: release,
+            space: space ?? first,
+            enter: enter ?? first,
+            delete: delete ?? first,
+            click: softTick(&rng),
+            pitchSpread: 0.025
+        )
+    }
+
+    /// V1: `defines` — диапазоны внутри одного файла.
+    private static func loadV1(_ config: [String: Any], folder: URL) -> RawBank? {
+        guard let name = (config["audio_file"] ?? config["sound"]) as? String,
+              let audio = decode(folder.appendingPathComponent((name as NSString).lastPathComponent), maxSeconds: 300) else {
+            return nil
+        }
+        var down: [String: [Double]] = [:]
+        if let defines = config["defines"] as? [String: Any] {
             for (code, value) in defines {
                 if let range = value as? [Double], range.count == 2 {
                     down[code] = [range[0], range[0] + range[1]]
                 }
             }
         }
-
         func cut(_ range: [Double]) -> [Float] {
             let start = max(0, Int(range[0] * Double(SR) / 1000))
             let end = min(audio.count, Int(range[1] * Double(SR) / 1000))
             guard start < end else { return [0, 0] }
             return prepared(Array(audio[start..<end]))
         }
-
-        let space = down["Space"] ?? down["57"]
-        let distinct = Set(down.values.filter { $0 != space }).sorted { $0[0] < $1[0] }
-        guard !distinct.isEmpty else { return nil }
-
+        guard let first = down.first?.value else { return nil }
+        let distinct = Set(down.values.filter { $0 != down["Space"] }).sorted { $0[0] < $1[0] }
         let keys = distinct.map(cut)
         var rng = RNG(seed: 400)
         return RawBank(
-            keys: keys,
-            release: Set(up).sorted { $0[0] < $1[0] }.map(cut),
-            space: space.map(cut) ?? keys[0],
+            keys: keys.isEmpty ? [cut(first)] : keys,
+            space: down["Space"].map(cut) ?? keys[0],
             enter: (down["Enter"] ?? down["28"]).map(cut) ?? keys[0],
             delete: (down["Backspace"] ?? down["14"]).map(cut) ?? keys[0],
             click: softTick(&rng),

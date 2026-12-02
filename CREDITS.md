@@ -1,17 +1,39 @@
 # Sound credits
 
-| Pack | Author | License | Source |
-|---|---|---|---|
-| Cherry MX Blue | Thomas Lai | MIT | [Original](https://github.com/tplai/kbsim/tree/ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4/src/assets/audio/mxblue) |
-| Cherry MX Brown | Thomas Lai | MIT | [Original](https://github.com/tplai/kbsim/tree/ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4/src/assets/audio/mxbrown) |
-| NovelKeys Cream | Thomas Lai | MIT | [Original](https://github.com/tplai/kbsim/tree/ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4/src/assets/audio/cream) |
-| Holy Panda | Thomas Lai | MIT | [Original](https://github.com/tplai/kbsim/tree/ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4/src/assets/audio/holypanda) |
-| Individual keys | mccreery | CC0-1.0 | [Original](https://freesound.org/people/mccreery/sounds/509171/) |
-| Tactile switch | StavSounds | CC0-1.0 | [Original](https://freesound.org/people/StavSounds/sounds/766633/) |
-| Studio click | Tock contributors | MIT | [Original](https://github.com/dx0t1011/tock) |
-| Felt keys | Tock contributors | MIT | [Original](https://github.com/dx0t1011/tock) |
-| Spring resonance | Tock contributors | MIT | [Original](https://github.com/dx0t1011/tock) |
+Tock ships only recordings of mechanical keyboards: ten keyboards, fifteen variants. Every variant is a real recording, not a synthesis.
 
-Kbsim recordings were trimmed, resampled, and normalized. Some single hits have an additional pitch variation. The full MIT notice is in [LICENSE-kbsim.txt](packs/LICENSE-kbsim.txt). Freesound excerpts use the authors’ [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/). Studio click, Felt keys and Spring resonance are original synthesized recordings released under the project MIT license.
+| Keyboard | Variant | Author | License | Source |
+|---|---|---|---|---|
+| Rainy 75 | Stock | Techrul | CC0 | [freesound.org/…/815614](https://freesound.org/people/Techrul/sounds/815614/) |
+| Cherry MX Blue | ABS keycaps | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/cherrymx-blue-abs) |
+| Cherry MX Blue | PBT keycaps | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/cherrymx-blue-pbt) |
+| Cherry MX Black | ABS keycaps | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/cherrymx-black-abs) |
+| Cherry MX Black | PBT keycaps | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/cherrymx-black-pbt) |
+| Cherry MX Brown | ABS keycaps | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/cherrymx-brown-abs) |
+| Cherry MX Brown | PBT keycaps | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/cherrymx-brown-pbt) |
+| Cherry MX Red | ABS keycaps | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/cherrymx-red-abs) |
+| Cherry MX Red | PBT keycaps | KeyCream (Hai Nguyen) | MIT | [KeyCream](https://github.com/halitsever/keycream/tree/main/Resources/SoundPacks/CherryMX-red-pbt) |
+| Topre Purple Hybrid | PBT keycaps | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/topre-purple-hybrid-pbt) |
+| Everglide Oreo | Oreo | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/eg-oreo) |
+| Everglide Oreo | Oreo Classic | Mechvibes (Hải Nguyễn) | MIT | [mechvibes](https://github.com/hainguyents13/mechvibes/tree/main/soundpacks/keyboard/eg-oreo-classic) |
+| NovelKeys Cream | Original | KeyCream, recorded by Ryan | MIT | [KeyCream](https://github.com/halitsever/keycream/tree/main/Resources/SoundPacks/NovelKeys-cream) |
+| Aula F75 | Stock | Mechvibes community (alex Ortiz) | MIT | [mechvibes](https://mechvibes.com/sound-packs/aula-f75) |
+| MAD60 HE | Stock | xevly | CC BY 4.0 | [mechvibes](https://mechvibes.com/sound-packs/mad60-he) |
 
-Spring resonance is a synthesis of damped resonances. It contains no recording from zevv/bucklespring. Its upstream repository ships [GPLv2](https://github.com/zevv/bucklespring/blob/43274ed8bca545fde585d73d89086bf9ae5ed1d0/LICENSE). User-imported packs keep their original terms.
+Every pack folder keeps its own `LICENSE.txt` and `SOURCE.txt` with the author, the license and the original link. Recordings were cut into per-key samples and resampled to 44.1 kHz 16-bit PCM; no other processing was applied.
+
+## Licenses in plain terms
+
+- **MIT** — redistribution in a bundled application is allowed, the copyright notice must travel with the files. `LICENSE-MIT.txt` sits in each such pack.
+- **CC0** — public domain dedication, no conditions (Rainy 75).
+- **CC BY 4.0** — attribution required: author, title and link (MAD60 HE).
+
+## Note about Mechvibes packs
+
+The recordings published in the official Mechvibes repository are released under MIT. The same recordings are shown on mechvibes.com as «Personal use», which is a contradiction in their data. Tock relies on the repository license, keeps the MIT notice and the link in every pack, and the caveat is repeated in each `SOURCE.txt`. If a fully clean chain of rights is required, replace these packs or ask the authors for confirmation.
+
+Packs marked «Personal use» are deliberately not included. That covers several community favourites: Rainy 75 Pro (Laika/Raika), Keychron Q3, Zoom TKL, Epomaker TH85, HHKB Hybrid, IBM Model M, Wooting 60HE and others.
+
+## User packs
+
+Packs imported by the user keep their original terms and stay on the machine. They are never redistributed with the application.
