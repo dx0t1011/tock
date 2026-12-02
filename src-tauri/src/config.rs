@@ -25,7 +25,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             version: 1,
-            pack: "studio".into(),
+            pack: String::new(),
             levels: Levels::default(),
             silence: Rules::default(),
         }

@@ -29,6 +29,11 @@ pub struct Manifest {
     pub license: String,
     #[serde(default)]
     pub source: String,
+    /// Клавиатура и вариант записи: интерфейс собирает их в одну строку с подвыбором.
+    #[serde(default)]
+    pub family: String,
+    #[serde(default)]
+    pub variant: String,
     pub keys: BTreeMap<String, Vec<String>>,
 }
 pub struct Bank {
@@ -132,7 +137,7 @@ impl Catalog {
     pub fn new(root: PathBuf) -> Self {
         Self {
             root,
-            selected: Mutex::new("studio".into()),
+            selected: Mutex::new(String::new()),
         }
     }
     fn source(&self, id: &str) -> Result<Source> {
@@ -159,6 +164,17 @@ impl Catalog {
     pub fn selected(&self) -> String {
         self.selected.lock().unwrap().clone()
     }
+    /// Первый доступный пак: набор меняется между версиями, хардкод тут не живёт.
+    pub fn first_id(&self) -> Option<String> {
+        let list = self.list();
+        let preferred = list
+            .iter()
+            .find(|item| item.family == "Rainy 75" && item.variant == "Recorded")
+            .or_else(|| list.iter().find(|item| item.family == "Rainy 75"))
+            .or_else(|| list.first());
+        preferred.map(|item| item.id.clone())
+    }
+
     fn list(&self) -> Vec<Manifest> {
         let mut list: Vec<_> = BUNDLED
             .dirs()
@@ -174,7 +190,26 @@ impl Catalog {
                 }
             }
         }
-        list.sort_by(|a, b| a.name.cmp(&b.name));
+        // Клавиатура пользователя первой, варианты — в привычном порядке.
+        fn family_rank(family: &str) -> u8 {
+            if family == "Rainy 75" { 0 } else { 1 }
+        }
+        fn variant_rank(variant: &str) -> u8 {
+            match variant {
+                "Creamy" => 0,
+                "Clacky" => 1,
+                "Thocky" => 2,
+                "Recorded" => 3,
+                _ => 9,
+            }
+        }
+        list.sort_by(|a, b| {
+            family_rank(&a.family)
+                .cmp(&family_rank(&b.family))
+                .then_with(|| a.family.cmp(&b.family))
+                .then_with(|| variant_rank(&a.variant).cmp(&variant_rank(&b.variant)))
+                .then_with(|| a.name.cmp(&b.name))
+        });
         list
     }
     pub fn select(&self, id: String, audio: &Audio) -> std::result::Result<(), String> {

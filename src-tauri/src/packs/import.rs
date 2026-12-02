@@ -111,6 +111,8 @@ fn convert(source: &Source, stage: &Path) -> Result<Manifest> {
         author: "User import".into(),
         license: "See original pack".into(),
         source: String::new(),
+        family: String::new(),
+        variant: String::new(),
         keys: BTreeMap::new(),
     };
     let sprite = v["sound"]

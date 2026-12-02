@@ -94,8 +94,11 @@ fn main() {
             let bank = match catalog.load(&settings.pack) {
                 Ok(b) => b,
                 Err(_) => {
-                    settings.pack = "studio".into();
-                    catalog.load("studio").map_err(std::io::Error::other)?
+                    let fallback = catalog
+                        .first_id()
+                        .ok_or_else(|| std::io::Error::other("no bundled packs"))?;
+                    settings.pack = fallback.clone();
+                    catalog.load(&fallback).map_err(std::io::Error::other)?
                 }
             };
             catalog.restore(&settings.pack);
@@ -160,6 +163,36 @@ fn main() {
                 .build(app)?;
             // TrayIcon is reference-counted; dropping it removes the icon immediately.
             app.manage(tray);
+            // Отладочный запуск панели без клика по трею: TOCK_PANEL=1 npm run tauri dev
+            #[cfg(debug_assertions)]
+            if std::env::var("TOCK_PANEL").is_ok() {
+                // Окно строим уже после запуска цикла событий, иначе webview остаётся пустым.
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(600));
+                    let inside = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        // В dev фронтенд живёт на vite, а не в бандле: адрес задаём явно.
+                        let url: tauri::Url = "http://localhost:1420/".parse().expect("dev url");
+                        let builder = WebviewWindowBuilder::new(
+                            &inside,
+                            "panel",
+                            tauri::WebviewUrl::External(url),
+                        )
+                        .inner_size(900.0, 720.0)
+                        .resizable(false)
+                        .decorations(false)
+                        .transparent(true);
+                        match builder.build() {
+                            Ok(window) => {
+                                let _ = window.center();
+                                let _ = window.show();
+                            }
+                            Err(error) => eprintln!("TOCK_PANEL: panel not created: {error}"),
+                        }
+                    });
+                });
+            }
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -183,6 +216,7 @@ mod tests {
         assert_eq!(config.app.windows.len(), 1);
         let panel = &config.app.windows[0];
         assert!(!panel.create && !panel.visible && panel.transparent && !panel.decorations);
-        assert_eq!((panel.width, panel.height), (380., 560.));
+        // Панель выросла: слева колонка разделов, справа настройки.
+        assert_eq!((panel.width, panel.height), (900., 720.));
     }
 }

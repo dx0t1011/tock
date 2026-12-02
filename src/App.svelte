@@ -2,11 +2,24 @@
   import { onMount } from 'svelte';
   import { invoke } from '@tauri-apps/api/core';
   import './app.css';
-  const screens = ['Sounds', 'Keys', 'Silence', 'About'] as const;
-  const groups = ['Typing keys','Space','Enter','Backspace','Modifiers','Function keys'];
-  let page = $state<typeof screens[number]>('Sounds');
-  let levels = $state({volume:.45, modifiers:.65, keys:groups.map(()=>true), releases:true, device:null as string|null});
-  let rules = $state({enabled:true, apps:[] as string[]});
+
+  type Pack = { id: string; name: string; author: string; license: string; family?: string; variant?: string };
+  type Family = { name: string; variants: Pack[] };
+  type Levels = { volume: number; modifiers: number; keys: boolean[]; releases: boolean; device: string | null };
+  type Rules = { enabled: boolean; apps: string[] };
+
+  const screens = [
+    { id: 'sounds', title: 'Звуки', subtitle: 'Клавиатуры, громкость и пробная печать', icon: 'M3 12h2l2-6 2 12 2-9 2 6h6' },
+    { id: 'keys', title: 'Клавиши', subtitle: 'Что звучит и как громко', icon: 'M4 7h16M4 12h16M4 17h10' },
+    { id: 'silence', title: 'Тишина', subtitle: 'Молчать в паролях, созвонах и выбранных приложениях', icon: 'M12 4a5 5 0 0 0-5 5v4l-2 3h14l-2-3V9a5 5 0 0 0-5-5zM10 19a2 2 0 0 0 4 0' },
+    { id: 'about', title: 'О приложении', subtitle: 'Версия, авторы и лицензии звуков', icon: 'M12 8h.01M11 12h1v6h1' },
+  ] as const;
+
+  const groups = ['Буквы и цифры', 'Пробел', 'Enter', 'Backspace', 'Модификаторы', 'Функциональные'];
+
+  let page = $state<typeof screens[number]['id']>('sounds');
+  let levels = $state<Levels>({ volume: 0.45, modifiers: 0.65, keys: [true, true, true, true, true, true], releases: true, device: null });
+  let rules = $state<Rules>({ enabled: true, apps: [] });
   let devices = $state<string[]>([]);
   let draft = $state('');
   let status = $state('');
@@ -14,74 +27,251 @@
   let ready = $state(false);
   let pressing = $state(false);
   let pack = $state('studio');
-  let packs = $state([{id:'studio',name:'Studio click',author:'Tock',license:'MIT'}]);
-  let selected = $derived(packs.find(p => p.id===pack) ?? packs[0]);
-  async function action(run:()=>Promise<unknown>) {
-    try { error=''; await run(); } catch(e) { error=String(e); }
+  let packs = $state<Pack[]>([]);
+
+  const families = $derived.by(() => {
+    const order: string[] = [];
+    const map = new Map<string, Pack[]>();
+    for (const item of packs) {
+      const name = item.family || item.name;
+      if (!map.has(name)) {
+        map.set(name, []);
+        order.push(name);
+      }
+      map.get(name)!.push(item);
+    }
+    return order.map((name) => ({ name, variants: map.get(name)! })) as Family[];
+  });
+
+  const current = $derived(packs.find((item) => item.id === pack) ?? packs[0]);
+  const currentFamily = $derived(families.find((family) => family.variants.some((item) => item.id === pack)));
+  const screen = $derived(screens.find((item) => item.id === page)!);
+
+  async function action(run: () => Promise<unknown>) {
+    try {
+      error = '';
+      await run();
+    } catch (problem) {
+      error = String(problem);
+    }
   }
-  onMount(() => { void action(async () => {
-    [levels,rules,status,devices] = await Promise.all([invoke<typeof levels>('get_levels'), invoke<typeof rules>('get_silence'), invoke<string>('input_status'), invoke<string[]>('output_devices')]);
-    [pack,packs]=await invoke<[string,typeof packs]>('get_packs');
-    draft=rules.apps.join('\n'); ready=true;
-  }); });
-  const saveLevels = () => action(()=>invoke('set_levels',{levels:$state.snapshot(levels)}));
-  const saveRules = () => action(()=>invoke('set_silence',{rules:$state.snapshot(rules)}));
+
+  onMount(() => {
+    // Быстрый переход к разделу: #keys, #silence, #about
+    const hash = location.hash.replace('#', '');
+    if (screens.some((item) => item.id === hash)) page = hash as typeof page;
+
+    void action(async () => {
+      [levels, rules, status, devices] = await Promise.all([
+        invoke<Levels>('get_levels'),
+        invoke<Rules>('get_silence'),
+        invoke<string>('input_status'),
+        invoke<string[]>('output_devices'),
+      ]);
+      [pack, packs] = await invoke<[string, Pack[]]>('get_packs');
+      draft = rules.apps.join('\n');
+      ready = true;
+    });
+  });
+
+  const saveLevels = () => action(() => invoke('set_levels', { levels: $state.snapshot(levels) }));
+  const saveRules = () => action(() => invoke('set_silence', { rules: $state.snapshot(rules) }));
+
   async function preview() {
-    pressing=true; await action(()=>invoke('preview')); setTimeout(()=>pressing=false,150);
+    pressing = true;
+    await action(() => invoke('preview'));
+    setTimeout(() => (pressing = false), 150);
   }
-  async function importPack(folder:boolean) {
-    await action(async()=>{
-      const id=await invoke<string|null>('import_pack',{folder});
-      if(id) {await invoke('set_pack',{id}); [pack,packs]=await invoke<[string,typeof packs]>('get_packs');}
+
+  async function choosePack(id: string) {
+    pack = id;
+    await action(() => invoke('set_pack', { id }));
+  }
+
+  async function chooseDevice(event: Event) {
+    const device = (event.currentTarget as HTMLSelectElement).value || null;
+    await action(async () => {
+      await invoke('set_output', { name: device });
+      levels.device = device;
     });
   }
-  async function choosePack(event:Event) {
-    const target=event.currentTarget as HTMLSelectElement;
-    const id=target.value; await action(async()=>{await invoke('set_pack',{id});pack=id;}); target.value=pack;
+
+  async function importPack(folder: boolean) {
+    await action(async () => {
+      const id = await invoke<string | null>('import_pack', { folder });
+      if (id) {
+        await invoke('set_pack', { id });
+        [pack, packs] = await invoke<[string, Pack[]]>('get_packs');
+      }
+    });
   }
-  async function chooseDevice(event:Event) {
-    const device = (event.currentTarget as HTMLSelectElement).value || null;
-    await action(async()=>{ await invoke('set_output',{name:device}); levels.device=device; });
+
+  function toggleGroup(index: number) {
+    levels.keys[index] = !levels.keys[index];
+    void saveLevels();
   }
 </script>
 
 <div class="panel">
-  <header><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>Tock</strong>
-    <button class="close" aria-label="Close panel" onclick={()=>action(()=>invoke('close_panel'))}>×</button></header>
-  <nav aria-label="Settings">{#each screens as name}<button aria-current={page===name?'page':undefined} onclick={()=>page=name}>{name}</button>{/each}</nav>
-  <section class="content" aria-label={page}>
-    <h1>{page}</h1>
+  <nav class="rail" aria-label="Разделы">
+    <span class="logo" aria-hidden="true"><i></i></span>
+    {#each screens as item}
+      <button
+        aria-current={page === item.id ? 'page' : undefined}
+        aria-label={item.title}
+        title={item.title}
+        onclick={() => (page = item.id)}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d={item.icon} />
+        </svg>
+      </button>
+    {/each}
+    <span class="spacer"></span>
+    <span class="version">1.1</span>
+  </nav>
+
+  <section class="content" aria-label={screen.title}>
+    <h1>{screen.title}</h1>
+    <p class="subtitle">{screen.subtitle}</p>
+
     {#if error}<p class="notice" role="alert">{error}</p>{/if}
-    {#if status && page==='Sounds'}<p class="notice">{status}</p>{/if}
-    {#if page==='Sounds'}
+
+    {#if page === 'sounds'}
       <button class="preview" class:pressing onclick={preview} disabled={!ready}>
-        <span class="preview-copy"><strong>{selected.name}</strong><span>▶ &nbsp; Preview sound</span></span>
+        <span class="preview-copy">
+          <strong>{currentFamily?.name ?? current?.name ?? 'Клавиатура не выбрана'}</strong>
+          <span>{current?.variant ?? current?.name ?? ''} · нажми, чтобы услышать</span>
+        </span>
         <span class="keycap" aria-hidden="true">T</span>
       </button>
-      <fieldset disabled={!ready}><legend>Playback</legend>
-        <div class="row"><label for="pack">Sound pack</label><select id="pack" value={pack} onchange={choosePack}>{#each packs as item}<option value={item.id}>{item.name}</option>{/each}</select></div>
-        <div class="slider"><label for="volume">Volume <output>{Math.round(levels.volume*100)}%</output></label><input id="volume" type="range" min="0" max="1" step=".01" bind:value={levels.volume} onchange={saveLevels}></div>
-        <div class="row"><label for="device">Output</label><select id="device" value={levels.device??''} onchange={chooseDevice}><option value="">System default</option>{#each devices as device}<option>{device}</option>{/each}</select></div>
-      </fieldset>
-      <div class="imports"><span>Import pack</span><button class="secondary" onclick={()=>importPack(true)}>Folder</button><button class="secondary" onclick={()=>importPack(false)}>ZIP</button></div>
-    {:else if page==='Keys'}
-      <fieldset disabled={!ready}><legend>Play sounds for</legend>
-        {#each groups as group,i}<div class="row"><label for={'group'+i}>{group}</label><input id={'group'+i} type="checkbox" bind:checked={levels.keys[i]} onchange={saveLevels}></div>{/each}
-        <div class="row"><label for="releases">Key releases</label><input id="releases" type="checkbox" bind:checked={levels.releases} onchange={saveLevels}></div>
-        <div class="slider"><label for="modifiers">Modifier volume <output>{Math.round(levels.modifiers*100)}%</output></label><input id="modifiers" type="range" min="0" max="1" step=".01" bind:value={levels.modifiers} onchange={saveLevels}></div>
-      </fieldset>
-    {:else if page==='Silence'}
-      <fieldset disabled={!ready}><legend>Automatic silence</legend>
-        <div class="row"><label for="automatic">Enable automatic silence</label><input id="automatic" type="checkbox" bind:checked={rules.enabled} onchange={saveRules}></div>
-        <p>Mute in password fields, listed apps and supported presentation modes.</p>
-        <label for="apps">Quiet applications</label><small>One bundle ID or .exe name per line.</small>
-        <textarea id="apps" rows="6" bind:value={draft}></textarea>
-        <button class="secondary" onclick={()=>{rules.apps=draft.split('\n').map(s=>s.trim()).filter(Boolean);void saveRules();}}>Save applications</button>
-      </fieldset>
+
+      <div class="card">
+        <div class="slider">
+          <label class="head" for="volume"><span>Громкость</span><output>{Math.round(levels.volume * 100)}%</output></label>
+          <input id="volume" type="range" min="0" max="1" step="0.01" bind:value={levels.volume} onchange={saveLevels} />
+        </div>
+        <div class="row">
+          <span class="label"><b>Вывод звука</b><small>Куда играть удары</small></span>
+          <select id="device" value={levels.device ?? ''} onchange={chooseDevice}>
+            <option value="">Системный по умолчанию</option>
+            {#each devices as device}<option>{device}</option>{/each}
+          </select>
+        </div>
+      </div>
+
+      <p class="section-label">Клавиатуры</p>
+      {#each families as family (family.name)}
+        <div class="keyboard" class:current={family.variants.some((item) => item.id === pack)}>
+          <span class="glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="2.5" y="6" width="19" height="12" rx="3" />
+              <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="meta">
+            <b>{family.name}</b>
+            <small>{family.variants[0]?.author ?? ''}{family.variants[0]?.license ? ' · ' + family.variants[0].license : ''}</small>
+          </span>
+          <span class="variants">
+            {#if family.variants.length > 1}
+            {#each family.variants as variant (variant.id)}
+              <button
+                class="chip"
+                class:active={variant.id === pack}
+                onclick={() => choosePack(variant.id)}
+              >{variant.variant ?? variant.name}</button>
+            {/each}
+            {/if}
+          </span>
+        </div>
+      {/each}
+
+      <div class="actions">
+        <span class="grow"></span>
+        <button class="pill" onclick={() => importPack(true)} disabled={!ready}>Папка</button>
+        <button class="pill" onclick={() => importPack(false)} disabled={!ready}>ZIP</button>
+      </div>
+      {#if status}<p class="hint">{status}</p>{/if}
+    {:else if page === 'keys'}
+      <div class="card">
+        {#each groups as group, index}
+          <div class="row">
+            <span class="label"><b>{group}</b></span>
+            <button
+              class="switch"
+              role="switch"
+              aria-checked={levels.keys[index]}
+              aria-label={group}
+              onclick={() => toggleGroup(index)}
+            ></button>
+          </div>
+        {/each}
+        <div class="row">
+          <span class="label"><b>Звук отпускания</b><small>Тихий отклик, когда клавиша идёт вверх</small></span>
+          <button
+            class="switch"
+            role="switch"
+            aria-checked={levels.releases}
+            aria-label="Звук отпускания"
+            onclick={() => { levels.releases = !levels.releases; void saveLevels(); }}
+          ></button>
+        </div>
+        <div class="slider">
+          <label class="head" for="modifiers"><span>Громкость модификаторов</span><output>{Math.round(levels.modifiers * 100)}%</output></label>
+          <input id="modifiers" type="range" min="0" max="1" step="0.01" bind:value={levels.modifiers} onchange={saveLevels} />
+        </div>
+      </div>
+      <p class="hint">Видно только положение клавиш. Текст не читается и никуда не отправляется.</p>
+    {:else if page === 'silence'}
+      <div class="card">
+        <div class="row">
+          <span class="label"><b>Автоматическая тишина</b><small>Пароли, созвоны, показ экрана</small></span>
+          <button
+            class="switch"
+            role="switch"
+            aria-checked={rules.enabled}
+            aria-label="Автоматическая тишина"
+            onclick={() => { rules.enabled = !rules.enabled; void saveRules(); }}
+          ></button>
+        </div>
+        <div class="row" style="display:grid;gap:6px">
+          <span class="label"><b>Приложения, где молчим</b><small>По одному bundle id или .exe в строке</small></span>
+          <textarea id="apps" rows="6" bind:value={draft}></textarea>
+        </div>
+        <div class="actions">
+          <span class="grow"></span>
+          <button class="pill accent" onclick={() => { rules.apps = draft.split('\n').map((line) => line.trim()).filter(Boolean); void saveRules(); }}>Сохранить список</button>
+        </div>
+      </div>
     {:else}
-      <fieldset><legend>Tock 0.1.0</legend><p>Mechanical keyboard sounds for macOS and Windows.</p><button class="secondary" onclick={()=>action(()=>invoke('open_project'))}>View on GitHub ↗</button></fieldset>
-      <button class="secondary" onclick={()=>action(async()=>{await invoke('reset_settings');levels=await invoke('get_levels');rules=await invoke('get_silence');[pack,packs]=await invoke('get_packs');draft=rules.apps.join('\n');})}>Restore default settings</button>
-      <fieldset><legend>Sound credits</legend>{#each packs as item}<div class="credit"><b>{item.name}</b><small>{item.author} · {item.license}</small></div>{/each}</fieldset>
+      <div class="card">
+        <div class="row">
+          <span class="label"><b>Tock 1.1</b><small>Звуки механических клавиатур для macOS и Windows</small></span>
+          <button class="pill" onclick={() => action(() => invoke('open_project'))}>GitHub ↗</button>
+        </div>
+        <div class="row">
+          <span class="label"><b>Вернуть настройки по умолчанию</b><small>Громкость, клавиши и правила тишины</small></span>
+          <button class="pill" onclick={() => action(async () => {
+            await invoke('reset_settings');
+            levels = await invoke<Levels>('get_levels');
+            rules = await invoke<Rules>('get_silence');
+            [pack, packs] = await invoke<[string, Pack[]]>('get_packs');
+            draft = rules.apps.join('\n');
+          })}>Сбросить</button>
+        </div>
+      </div>
+      <p class="section-label">Авторы записей</p>
+      <div class="card tight">
+        {#each families as family (family.name)}
+          {#each family.variants as variant (variant.id)}
+            <div class="credit">
+              <b>{family.name}{variant.variant ? ' · ' + variant.variant : ''}</b>
+              <small>{variant.author} · {variant.license}</small>
+            </div>
+          {/each}
+        {/each}
+      </div>
     {/if}
   </section>
 </div>
