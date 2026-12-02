@@ -8,6 +8,14 @@ Mechanical keyboard sounds for macOS 13+ and Windows 10/11 x64. Tock lives in th
 
 Download the archive for your architecture or the Windows installer from [GitHub Releases](https://github.com/dx0t1011/tock/releases). Development builds are available as workflow artifacts under [Actions](https://github.com/dx0t1011/tock/actions).
 
+**Choose the right macOS build first.** Run `uname -m` in Terminal: `arm64` means Apple Silicon, `x86_64` means Intel. An x86_64 build will not start on Apple Silicon unless Rosetta 2 is installed; macOS reports `Bad CPU type in executable` or error `-10669`.
+
+| Your Mac | Download |
+|---|---|
+| Apple Silicon (`arm64`) | `Tock-0.1.0-macos-arm64.zip` |
+| Intel (`x86_64`) | `Tock-0.1.0-macos-x64.zip` |
+| Windows 10/11 | `Tock-0.1.0-windows-x64.msi` or `...-portable.zip` |
+
 - **macOS** — Unzip and move Tock.app to Applications. Builds use an ad-hoc signature. On first launch, Control-click the app and choose **Open**. On macOS versions that require it, use **System Settings → Privacy & Security → Open Anyway** after attempting to open it. For a verified download, the command `xattr -d com.apple.quarantine /Applications/Tock.app` removes its quarantine attribute. Enable **Privacy & Security → Input Monitoring** for Tock and reopen it. Preview works when access is denied.
 - **Windows** — Run the x64 MSI, or extract the portable ZIP and open Tock.exe. An unsigned build may show SmartScreen. For an artifact you have verified, choose **More info → Run anyway**. The app uses the system WebView2 runtime. If the portable build cannot find it, install Microsoft's [Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
 
