@@ -126,9 +126,9 @@ fn main() {
             let quit = MenuItem::with_id(app, "quit", "Quit Tock", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&quit])?;
             let panel_lock = std::sync::Arc::new(std::sync::Mutex::new(()));
-            TrayIconBuilder::new()
+            let tray = TrayIconBuilder::new()
                 .icon_templated(tauri::image::Image::from_bytes(include_bytes!(
-                    "../icons/tray.png"
+                    "../icons/tray18.png"
                 ))?)
                 .tooltip("Tock")
                 .menu(&menu)
@@ -158,6 +158,8 @@ fn main() {
                     }
                 })
                 .build(app)?;
+            // TrayIcon is reference-counted; dropping it removes the icon immediately.
+            app.manage(tray);
             Ok(())
         })
         .build(tauri::generate_context!())
